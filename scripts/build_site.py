@@ -455,6 +455,18 @@ def site_data(cv):
     }
 
 
+def versioned(page):
+    """Stamp each local stylesheet and script link with a hash of the file, so a
+    browser holding an older copy fetches the new one after every deploy."""
+    import hashlib
+
+    for name in STATIC_FILES:
+        stamp = hashlib.sha1((ROOT / "site" / name).read_bytes()).hexdigest()[:10]
+        for prefix in ('href="', 'href="../', 'src="', 'src="../'):
+            page = page.replace(f'{prefix}{name}"', f'{prefix}{name}?v={stamp}"')
+    return page
+
+
 def write_site(data):
     shutil.rmtree(OUTPUT, ignore_errors=True)
     OUTPUT.mkdir()
@@ -464,7 +476,7 @@ def write_site(data):
 
     template = (ROOT / "site" / "template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    (OUTPUT / "index.html").write_text(template.replace("/*DATA*/ null", payload), encoding="utf-8")
+    (OUTPUT / "index.html").write_text(versioned(template.replace("/*DATA*/ null", payload)), encoding="utf-8")
     (OUTPUT / ".nojekyll").touch()
 
 
@@ -689,7 +701,8 @@ def render_wheel(wheel):
             f'<g class="seg" data-k="{key}" tabindex="0" role="button" aria-label="{html.escape(t["name"])}">'
             f'<path d="{wedge(i)}" fill="{c}" stroke="#fff" stroke-width="1.2"/>'
             f'<text x="{x:.2f}" y="{y:.2f}" fill="{ink(c)}" transform="rotate({rot:.2f} {x:.2f} {y:.2f})" '
-            f'text-anchor="middle" dominant-baseline="central">{html.escape(t["name"].upper())}</text></g>'
+            f'text-anchor="middle" dominant-baseline="central" font-size="8.6" letter-spacing="0.5">'
+            f'{html.escape(t["name"].upper())}</text></g>'
         )
 
     center = wheel.get("center", {})
@@ -705,7 +718,8 @@ def render_wheel(wheel):
     g, band = 66, 13  # half-width of the time square, and its band
     side = lambda k, x, y, rot: ctr(k, (
         f'<text x="{x}" y="{y}" transform="rotate({rot} {x} {y})" text-anchor="middle" '
-        f'dominant-baseline="central" class="sq">{html.escape(center.get(k, {}).get("name", k).upper())}</text>'))
+        f'dominant-baseline="central" class="sq" fill="#fff" font-size="8.4" letter-spacing="0.6">'
+        f'{html.escape(center.get(k, {}).get("name", k).upper())}</text>'))
     square = (
         f'<rect x="{-g}" y="{-g}" width="{2*g}" height="{2*g}" fill="none" stroke="#b5aea3" stroke-width="{band}"/>'
         + side("atemporal", 0, -g, 0) + side("during", 0, g, 0)
@@ -718,7 +732,8 @@ def render_wheel(wheel):
     scopes = (
         arc("mx-ind", -55, 55) + arc("mx-com", 65, 175) + arc("mx-soc", 185, 295)
         + "".join(
-            ctr(k, f'<text class="sc"><textPath href="#{pid}" startOffset="50%" text-anchor="middle">'
+            ctr(k, f'<text class="sc" fill="#9a9389" font-size="7.6" letter-spacing="0.6">'
+                   f'<textPath href="#{pid}" startOffset="50%" text-anchor="middle">'
                    f'{html.escape(center.get(k, {}).get("name", k).upper())}</textPath></text>')
             for k, pid in (("individual", "mx-ind"), ("community", "mx-com"), ("society", "mx-soc"))
         )
@@ -733,7 +748,9 @@ def render_wheel(wheel):
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (
         '<figure class="wheel"><div class="wheel-body">'
-        '<svg viewBox="-200 -200 400 400" role="group" aria-label="The MyMuEx framework, interactive">'
+        '<svg viewBox="-200 -200 400 400" width="470" height="470" style="max-width:100%;height:auto" '
+        'font-family="Alegreya Sans, Gill Sans, sans-serif" font-weight="700" '
+        'role="group" aria-label="The MyMuEx framework, interactive">'
         + "".join(segs) + square + scopes + "</svg>"
         f'<div class="wheel-panel" aria-live="polite"><span class="wp-kind">MyMuEx</span>'
         f'<strong class="wp-name">23 triggers</strong><p class="wp-def">{hint}</p><p class="wp-note"></p></div>'
@@ -848,7 +865,7 @@ def write_portfolio(cv, drafts):
         return False
     page = render_portfolio(portfolio, cv["person"], cv["meta"]["last_updated"], drafts)
     (OUTPUT / "portfolio").mkdir(exist_ok=True)
-    (OUTPUT / "portfolio" / "index.html").write_text(page, encoding="utf-8")
+    (OUTPUT / "portfolio" / "index.html").write_text(versioned(page), encoding="utf-8")
     return True
 
 
