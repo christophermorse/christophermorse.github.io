@@ -594,6 +594,18 @@
   height: 30px;
 }
 
+/* style.css pins the main page still on phones and scrolls its layout instead; this page has no
+   such layout, so it scrolls normally */
+@media (max-width: 860px) {
+  html.folio-page,
+  html.folio-page body {
+    height: auto;
+    overflow: visible;
+  }
+  html.folio-page body {
+    position: static;
+  }
+}
 @media (max-width: 640px) {
   .folio .mast .ident {
     flex-direction: column;
