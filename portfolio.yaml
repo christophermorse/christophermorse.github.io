@@ -342,9 +342,14 @@ studies:
             community: { name: Community, kind: Scope, def: "Experiences shared by a small group or community of people, such as a family visiting together." }
             society: { name: Society, kind: Scope, def: "Experiences that involve diverse communities, or confront visitors with ideas at a national or global scale, such as war, migration, or climate change." }
           caption: "The MyMuEx framework: 23 triggers around a center that places each experience in time, before, during or after a visit, or across many visits, and in scope, from the individual to their community and society."
-        image:
-          src: assets/portfolio/mymuex-cards.jpg
-          alt: "Two MyMuEx cards. Access: positive or negative experiences relating to museum admittance, accessibility concerns, usability of museum technologies, and general access to artwork or objects on display. Aesthetics: positive or negative impressions of the appearance, detail, or craftsmanship of an object or environment."
+        cards:
+          items:
+            - name: Access
+              icon: access
+              def: Positive or negative experiences relating to museum admittance, accessibility concerns, usability of museum technologies, and general access to artwork or objects on display.
+            - name: Aesthetics
+              icon: aesthetics
+              def: Positive or negative impressions of the appearance, detail, and/or craftsmanship of an object or environment.
           caption: Two of the framework's cards, each of which turns a trigger into a prompt a team can use.
       - heading: Limitations and next steps
         body: |-

@@ -896,3 +896,71 @@
     transition: none;
   }
 }
+
+/* MyMuEx cards, drawn as printed: double rule, line icon, title, rule, definition */
+.cards {
+  margin: 1.8rem 0 0;
+}
+.cards-row {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+.mcard {
+  position: relative;
+  flex: 0 1 15.5rem;
+  aspect-ratio: 5 / 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.6rem 1.5rem 1.1rem;
+  background: #fffdf8;
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  text-align: left;
+}
+.mcard::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--ink);
+  pointer-events: none;
+}
+.mcard .mc-icon {
+  width: 4.2rem;
+  height: 4.2rem;
+  flex: none;
+}
+.mcard .mc-name {
+  margin-top: 1rem;
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.mcard .mc-rule {
+  width: 72%;
+  height: 2.5px;
+  background: var(--ink);
+  margin: 0.8rem 0 0.9rem;
+}
+.mcard p {
+  margin: 0;
+  align-self: stretch;
+  font-size: 0.98rem;
+  line-height: 1.38;
+}
+.mcard .mc-foot {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .mcard {
+    flex-basis: 100%;
+    max-width: 17rem;
+  }
+}

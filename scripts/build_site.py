@@ -666,29 +666,25 @@ def render_wheel(wheel):
 
     # the printed wheel's own sequence, yellow at the emblem round to yellow-green
     palette = wheel.get("colors") or [
-        "#e8d419", "#f2c21b", "#f4ae1d", "#f2981f", "#ee8522", "#ea7224", "#e65a27",
+        "#d6b913", "#e0a713", "#e6941a", "#ea871d", "#ee8522", "#ea7224", "#e65a27",
         "#e0412a", "#d6282c", "#c8204f", "#bd1c78", "#902989", "#6c3290", "#583b95",
         "#3f4b9c", "#2f62a8", "#1e74b4", "#1a86bd", "#1e98bf", "#1a8f87", "#118a58",
-        "#3a9c3f", "#7db13c", "#b7cb2e",
+        "#3a9c3f", "#69a131", "#9db323",
     ]
 
     def color(i):
         return palette[i % len(palette)]
 
-    def ink(hexcolor):
-        # white labels where they read clearly, the page's ink on the light yellows
-        rgb = [int(hexcolor[k:k + 2], 16) / 255 for k in (1, 3, 5)]
-        lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
-        lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-        return "#fff" if 1.05 / (lum + 0.05) >= 2.6 else "#2a231c"
-
     data, segs = {}, []
-    # the emblem: a diamond holding a small temple front, as on the printed wheel
+    # the emblem, as on the printed wheel: a temple front inside a pin-shaped diamond
     ex, ey = pt(rt, 0)
+    columns = "".join(f'<rect x="{c - 0.9}" y="-3.8" width="1.8" height="6.2"/>' for c in (-5.5, -1.8, 1.8, 5.5))
     segs.append(
         f'<g class="emb"><path d="{wedge(0)}" fill="{color(0)}" stroke="#fff" stroke-width="1.2"/>'
-        f'<g transform="translate({ex:.2f},{ey:.2f})" fill="none" stroke="{ink(color(0))}" stroke-width="2">'
-        f'<path d="M0,-17L13,0L0,17L-13,0Z"/><path d="M-7,-2h14M-6,1v7M-2,1v7M2,1v7M6,1v7M-8,9h16M-7,-2l7,-6l7,6"/></g></g>'
+        f'<g transform="translate({ex:.2f},{ey + 1:.2f})">'
+        '<path d="M0,-19L15,-2L0,21L-15,-2Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>'
+        '<g fill="#fff"><path d="M-8,-7L0,-12L8,-7Z"/><rect x="-8" y="-6.2" width="16" height="1.8"/>'
+        f'{columns}<rect x="-9" y="2.6" width="18" height="2"/></g></g></g>'
     )
     for i, t in enumerate(triggers, start=1):
         key = f"t{i}"
@@ -700,7 +696,7 @@ def render_wheel(wheel):
         segs.append(
             f'<g class="seg" data-k="{key}" tabindex="0" role="button" aria-label="{html.escape(t["name"])}">'
             f'<path d="{wedge(i)}" fill="{c}" stroke="#fff" stroke-width="1.2"/>'
-            f'<text x="{x:.2f}" y="{y:.2f}" fill="{ink(c)}" transform="rotate({rot:.2f} {x:.2f} {y:.2f})" '
+            f'<text x="{x:.2f}" y="{y:.2f}" fill="#fff" transform="rotate({rot:.2f} {x:.2f} {y:.2f})" '
             f'text-anchor="middle" dominant-baseline="central" font-size="8.6" letter-spacing="0.5">'
             f'{html.escape(t["name"].upper())}</text></g>'
         )
@@ -748,7 +744,7 @@ def render_wheel(wheel):
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (
         '<figure class="wheel"><div class="wheel-body">'
-        '<svg viewBox="-200 -200 400 400" width="470" height="470" style="max-width:100%;height:auto" '
+        '<svg viewBox="-200 -200 400 400" width="470" height="470" style="width:100%;max-width:470px;height:auto" '
         'font-family="Alegreya Sans, Gill Sans, sans-serif" font-weight="700" '
         'role="group" aria-label="The MyMuEx framework, interactive">'
         + "".join(segs) + square + scopes + "</svg>"
@@ -759,6 +755,45 @@ def render_wheel(wheel):
         f"{caption}"
         f'<script type="application/json">{payload}</script><script>{WHEEL_SCRIPT}</script></figure>'
     )
+
+
+CARD_ICONS = {
+    # line drawings from the printed MyMuEx cards, on a 60-unit square
+    "access": (
+        '<rect x="2" y="2" width="56" height="56"/>'
+        '<path d="M20.7,2V58M39.3,2V58M2,20.7H58M2,39.3H58"/>'
+        '<g fill="url(#mx-diag)" stroke="none">'
+        '<rect x="20.7" y="2" width="18.6" height="18.7"/><rect x="2" y="20.7" width="18.7" height="18.6"/>'
+        '<rect x="39.3" y="20.7" width="18.7" height="18.6"/><rect x="20.7" y="39.3" width="18.6" height="18.7"/></g>'
+    ),
+    "aesthetics": (
+        '<g fill="url(#mx-flat)" stroke="none"><path d="M50,2H58V20L50,28Z"/><path d="M2,40H10V58H2Z"/></g>'
+        '<rect x="2" y="2" width="56" height="56"/>'
+        '<path d="M10,2V58M50,2V28M10,37L43,2M20,58L58,20"/>'
+    ),
+}
+
+
+def render_cards(cards):
+    """MyMuEx cards drawn in HTML and SVG: icon, title, rule and definition, as printed."""
+    defs = (
+        '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+        '<pattern id="mx-diag" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        '<line x1="0" y1="0" x2="0" y2="4" stroke="#14110e" stroke-width="1.3"/></pattern>'
+        '<pattern id="mx-flat" width="4" height="3.2" patternUnits="userSpaceOnUse">'
+        '<line x1="0" y1="1.6" x2="4" y2="1.6" stroke="#14110e" stroke-width="1.1"/></pattern>'
+        "</defs></svg>"
+    )
+    items = "".join(
+        '<div class="mcard">'
+        f'<svg class="mc-icon" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="#14110e" '
+        f'stroke-width="2.2">{CARD_ICONS.get(c.get("icon"), "")}</svg>'
+        f'<span class="mc-name">{html.escape(c["name"].upper())}</span><span class="mc-rule"></span>'
+        f'<p>{markdown(c["def"])}</p><span class="mc-foot">My Museum Experience (MyMuEx) Cards</span></div>'
+        for c in cards["items"]
+    )
+    caption = f"<figcaption>{markdown(cards['caption'])}</figcaption>" if cards.get("caption") else ""
+    return f'<figure class="cards">{defs}<div class="cards-row">{items}</div>{caption}</figure>'
 
 
 def render_study(study, numeral, drafts):
@@ -785,6 +820,7 @@ def render_study(study, numeral, drafts):
         )
         + (bullet_list(part["points"]) if part.get("points") else "")
         + (render_wheel(part["wheel"]) if part.get("wheel") else "")
+        + (render_cards(part["cards"]) if part.get("cards") else "")
         + (render_figure(part["image"]) if part.get("image") else "")
         + (render_chart(part["chart"]) if part.get("chart") else "")
         + (render_flow(part["flow"]) if part.get("flow") else "")
