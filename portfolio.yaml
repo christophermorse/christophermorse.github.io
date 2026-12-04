@@ -48,7 +48,7 @@ studies:
     facts:
       Role: Lead designer, as computational linguist at the Zenter fir d'Lëtzebuerger Sprooch (ZLS)
       Shipped: Version 1, February 2025 · Version 2.0, December 2025 · Transcript normalization, August 2026
-      For: The general public, from native speakers to learners and people who work with Luxembourgish audio
+      Audience: The general public, including native speakers, learners and people who work with Luxembourgish audio
       Skills:
         Speech & ML: Whisper fine-tuning (faster-whisper) · word alignment (WhisperX, own XLS-R aligner) · speaker diarization (pyannote) · voice synthesis (VITS2, IndexTTS2) · streaming recognition for live subtitles · evaluation (word error rate) · GPU serving
         Engineering: Vue 3 · WebSockets · browser audio (wavesurfer.js) · Python, FastAPI · REST and WebSocket API design · FFmpeg · pytest · Linux, Nginx, Google Cloud
@@ -59,109 +59,106 @@ studies:
       video: assets/portfolio/sproochmaschinn-v1-v2.mp4
       src: assets/portfolio/sproochmaschinn-v1-v2.jpg
       alt: "Screen recording in two parts. Version 1: a page per tool reached from a sidebar, with text typed and read aloud on one page and an audio file uploaded and transcribed under a waveform on another. Version 2.0: a single chat window where typed text, recordings and uploads all go into one field, with settings, a privacy panel and a dark theme."
-      caption: Version 1 (February 2025), then version 2.0 (December 2025). A page for each tool became one conversation.
+      caption: Version 1 from February 2025, followed by version 2.0 from December 2025, which brought both tools into one chat window.
     sections:
-      - heading: The problem
+      - heading: Background
         body: |-
-          Luxembourgish is a national language spoken by around half a million
-          people, but there remains a lack of AI-based tools for Luxembourgish
-          transcription and speech synthesis. To close that gap, I improved
-          the existing models, trained new and better-performing ones, and
-          developed the software that brings them to the public: the
-          Schreifmaschinn (literally the "writing machine," and the
-          Luxembourgish word for a typewriter), which turns speech into text,
-          and the Liesmaschinn (the "reading machine"), which reads text aloud.
-          Together they became the sproochmaschinn, the "language machine."
+          Luxembourgish is a national language with around half a million
+          speakers, but until recently there were few AI tools that could
+          transcribe it or read it aloud. At the Center I worked on both sides
+          of that gap. I improved the existing models, trained new ones that
+          performed better, and built the software that makes them available
+          to the public. The Schreifmaschinn turns speech into text; its name
+          means "writing machine," which is also the Luxembourgish word for a
+          typewriter. The Liesmaschinn, or "reading machine," reads text aloud.
+          Together they make up the Sproochmaschinn, the "language machine."
 
-          Yet a capable model is not yet a usable tool. The people who rely on
-          these tools are rarely engineers or linguists: they are native
-          speakers, learners, and people who work with Luxembourgish audio, and
-          none of them should need to understand speech technology to benefit
-          from it. Three design questions followed: how to bring two research
-          tools together as one public service, how to make a transcript
-          genuinely useful the moment it appears, and how to be candid about
-          the models' limits without eroding trust.
-      - heading: Data, models and testing
+          A good model still has to work for people who are not engineers or
+          linguists. Most of our users are native speakers, learners and
+          people who work with Luxembourgish audio, and none of them should
+          need to know anything about speech technology to get a good result.
+          For the design, that raised three practical questions. How should two
+          research tools come together as one public service? How can a
+          transcript be useful as soon as it appears? And how do we explain the
+          models' limits honestly without undermining people's trust in them?
+      - heading: Data and models
         body: |-
-          Good speech technology begins with good data. Linguists at the
-          Center and partner translators transcribed Luxembourgish recordings
-          by hand and checked every transcript against the official spelling,
-          producing well-formed datasets in which speech and text correspond
-          precisely.
-          On that foundation, I compared different models and tuned their
-          hyperparameters, keeping the configurations that performed best for
-          the language. I also trained my own alignment model for
-          Luxembourgish, based on XLS-R 300M, which gives each word of a
-          transcript its exact timestamp in the recording.
+          Linguists at the Center and partner translators transcribed
+          Luxembourgish recordings by hand. In the first round, the
+          transcriptions kept dialects and other variation in how people
+          actually speak, to capture the diversity of the language. Each
+          transcript was then checked against the official spelling, so that
+          the audio and text in our datasets matched closely. With that data, I compared several models and tuned
+          their hyperparameters, keeping the configurations that worked best for
+          Luxembourgish. I also trained an alignment model for the language,
+          based on XLS-R 300M, which gives every word in a transcript its
+          timestamp in the recording.
 
-          The interface was held to the same standard. It was tested with
-          colleagues at the Center and with users from outside it, and their
-          feedback shaped the design decisions described below.
-      - heading: Version 1 · Two tools, side by side
+          We tested the interface with colleagues at the Center and with
+          outside users, and their feedback shaped the decisions described
+          below.
+      - heading: Version 1
         body: |-
           The first public version gave each tool its own page, reached from a
           sidebar. On the Liesmaschinn page you type text and hear it read
           aloud. On the Schreifmaschinn page you upload an audio or video file
-          of up to 50 MB, or record up to five minutes from the microphone,
-          follow the progress of the job, and get a transcript under a
-          waveform you can play back. A switch in the footer sets the whole
-          site in OpenDyslexic, a typeface designed for readers with dyslexia.
+          of up to 50 MB, or record up to five minutes from the microphone, then
+          follow the job's progress and get a transcript under a waveform you
+          can play back. A switch in the footer sets the whole site in
+          OpenDyslexic, a typeface designed for readers with dyslexia. The site
+          also offered a dark mode, and its controls carried ARIA labels so
+          that screen readers could announce them.
 
-          This first release made both tools publicly available for the first
-          time. Giving each model its own page was a deliberate starting point:
-          it allowed each capability to be launched, tested and refined on its
-          own terms. Testing then pointed to the next step. People rarely think
-          in terms of which machine they need; they arrive with a task, a text
-          to hear or a recording to transcribe. Version 2.0 was built around
-          that insight, organizing the interface around what people want to do
-          rather than how the system is built.
-      - heading: Version 2.0 · One window instead of two machines
+          Giving each model its own page was a deliberate choice for a first
+          release, since it let us launch, test and refine each tool
+          separately. Testing then showed us where to go next. People don't
+          usually think about which machine they need. They come with a task,
+          such as a text they want to hear or a recording they need
+          transcribed, so for version 2.0 we organized the interface around
+          those tasks instead.
+      - heading: Version 2.0
         body: |-
-          Version 2.0 rebuilt the interface as a single conversation. The same
-          field takes typed text, a recording or an uploaded file, and the
-          answer comes back in the thread: audio to play, or a transcript to
-          read, copy or download. Under the hood, the release doubled the
-          speech-recognition training data and added speaker recognition and a
-          second synthetic voice.
+          Version 2.0 turned the interface into a single conversation. One
+          field accepts typed text, a recording or an uploaded file, and the
+          answer appears in the thread as audio to play or a transcript to
+          read, copy or download. Behind the interface, we doubled the
+          speech-recognition training data and added speaker recognition and
+          two new synthetic voices.
 
-          Version 2.0 also opened the sproochmaschinn to other developers
-          through a public API. The interface had served individual users; the
-          API made the same models available as infrastructure, so that other
-          products could offer Luxembourgish speech without building it
-          themselves.
-      - heading: Principles that carried through
+          The release also opened a public API. Until then, people could use
+          the Sproochmaschinn only through the website. With the API, other
+          products could offer Luxembourgish transcription and speech without
+          having to build either themselves.
+      - heading: Design details
         points:
-          - "**Make transcripts ready to use.** Transcription is fast: a progress bar tracks each request, and the result arrives within moments. The transcript appears beneath a waveform of the recording, so it can be checked against the audio, then copied or downloaded as plain text or as timestamped files for subtitles."
-          - "**Say what it cannot do.** On-page guidance explains that the models work best with correct spelling and punctuation, points to the national spellchecker, and gives people a channel for feedback on errors."
-          - "**Comfort and access built in.** Text size, interface language and a dark theme sit in the header, and a privacy panel explains that text and audio are processed live and not stored."
-      - heading: Since 2.0
+          - Transcription is fast. A progress bar tracks each request, and the result arrives within moments beneath a waveform of the recording, so it can be checked against the audio. It can then be copied or downloaded as plain text or as timestamped files for subtitles.
+          - Guidance on the page explains that the models work best with correct spelling and punctuation, links to the national spellchecker, and gives people a way to report errors.
+          - Text size, interface language and a dark theme are in the header, and a privacy panel explains that text and audio are processed live and not stored.
+      - heading: Transcript normalization
         body: |-
           In August 2026 we added transcript normalization. The Schreifmaschinn
-          writes Luxembourgish as it is spoken, with regional variants, casual
-          contracted forms and filler sounds. That is right for linguists, but
-          not for someone who needs a clean text. Normalization became an
-          option in the settings rather than the default, with a note asking
-          people to check the output themselves.
-      - heading: Outcome
+          writes Luxembourgish the way it is spoken, with regional variants,
+          contractions and filler sounds. Certain users want exactly that, but
+          someone who needs a clean text usually does not. We made
+          normalization an option in the settings instead of the default, with
+          a note asking people to check the output themselves.
+      - heading: Results
         points:
-          - "[Launched by the Minister of Culture](https://gouvernement.lu/fr/gouvernement/eric-thill/actualites.gouvernement2024+fr+actualites+toutes_actualites+communiques+2025+02-fevrier+10-sproochmaschinn-thill.html) in February 2025 as one of the first public web platforms for Luxembourgish speech technology."
-          - "**More than 830,000 recordings transcribed or texts read aloud** between February and November 2026, most of them through Luxembourgish-language apps built on the API. Among them are RTL Lëtzebuerg, Luxembourg's leading broadcaster, which uses it to transcribe its programs and for live subtitling; Radio 100,7, the country's public-service radio station; and a number of cultural institutions across Luxembourg."
+          - "[Launched by the Minister of Culture](https://gouvernement.lu/fr/gouvernement/eric-thill/actualites.gouvernement2024+fr+actualites+toutes_actualites+communiques+2025+02-fevrier+10-sproochmaschinn-thill.html) in February 2025, as one of the first public web platforms for Luxembourgish speech technology."
+          - "**More than 830,000 recordings transcribed or texts read aloud** between February and November 2026, most of them through apps built on the API. Users include RTL Lëtzebuerg, Luxembourg's leading broadcaster, which uses it to transcribe its programs and for live subtitling; Radio 100,7, the country's public-service radio station; and several cultural institutions in Luxembourg."
           - Covered by *Luxemburger Wort* (including a hands-on test of the synthetic voice), *L'essentiel*, Radio 100,7 and RTL television, which reported on the 2.0 release.
-        chart:
-          title: Use per month, 2026
-          months: [Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov]
-          partial: { Feb: from February 17 }
-          series:
-            - name: Liesmaschinn · texts read aloud
-              short: Liesmaschinn
-              color: "#355c96"
-              values: [5720, 29342, 34660, 38293, 63122, 33724, 31305, 65687, 83509, 73921]
-            - name: Schreifmaschinn · recordings transcribed
-              short: Schreifmaschinn
-              color: var(--t-speech)
-              values: [813, 12842, 15913, 15778, 24210, 40689, 54713, 75489, 77237, 57710]
-          caption: Transcription overtook speech synthesis in July, and both reached their highest yet in October. *February counts from the 17th.
-
+        flow:
+          title: How it works
+          heads: [The models, Two ways in, Who uses it]
+          source:
+            title: Trained at the Center
+            items: ["**Schreifmaschinn**, speech recognition", "**Liesmaschinn**, speech synthesis"]
+          lanes:
+            - via: { title: sproochmaschinn.lu, note: "The public website, since February 2025" }
+              to: { title: Individual users, note: "Native speakers, learners and people who work with Luxembourgish audio" }
+            - via: { title: Public API, note: "Open to developers since version 2.0, December 2025" }
+              to: { title: Apps and organizations, note: "Cultural and media organizations across Luxembourg, as well as app developers" }
+          caption: Version 2.0 made the same models available to other developers through an API, and most use now comes through apps built on it.
   # ---------------------------------------------------------------------------
   - id: impressions
     cv_entry: { title: "Impressions that last" }
@@ -180,42 +177,39 @@ studies:
         Design: framework design · ideation and evaluation activities · research materials and card design (Adobe Illustrator)
       Published: "[*Behaviour & Information Technology* 42(8), 2023](https://doi.org/10.1080/0144929X.2022.2061375), open access"
     sections:
-      - heading: The question
+      - heading: Research question
         body: |-
-          Human-computer interaction has embraced the idea of "meaningful"
-          experience, yet the field has said far more about how meaning feels
-          than about what it comprises. Museums offer an unusually clear
-          setting in which to examine the question. People visit them by
-          choice and in their own time, to learn and to be moved, and the
-          visits that matter remain with them for decades. Those lasting
-          memories became our unit of study: by understanding what made a
-          visit memorable, we could give designers concrete qualities to
-          cultivate.
-      - heading: Study 1 · Listening to memories
+          Human-computer interaction research often discusses the notion of
+          "meaningful" experiences, but it tends to favor how meaning *feels*
+          over what it comprises. Museums are an excellent place to investigate
+          how meaning-making occurs. People visit them by choice to learn and be
+          moved, and the visits that matter can stay with them for decades. We
+          decided to study those lasting memories, insofar as understanding what
+          makes a visit memorable would give museum professionals and designers
+          something concrete to cultivate in their exhibit design.
+      - heading: Study 1 · Interviews
         body: |-
-          I conducted one-hour interviews in the University of Luxembourg's
-          User Lab with 32 people aged 19 to 70, representing 18
-          nationalities. Recruitment through social media and public posters
-          made clear that the study was open to everyone, not only to art
-          lovers or frequent museumgoers.
+          I ran one-hour interviews in the University of Luxembourg's User Lab
+          with 32 people aged 19 to 70, of 18 nationalities. We recruited
+          through social media and public posters, and made it clear that
+          anyone could take part, not only art lovers or frequent
+          museumgoers.
 
-          Before each session, participants chose five to ten museum visits
-          they still remembered, positive or negative, and found an image for
-          each. In the interview, the printed images served as anchors for
-          detailed recollection, and for every memory participants completed
-          an experience narrative report: three words to describe it, an
-          overall rating, and the Geneva Emotion Wheel to record what they had
-          felt.
+          Before each session, participants picked five to ten museum visits
+          they still remembered, good or bad, and found an image for each one.
+          In the interview, the printed images served as prompts, and for every
+          memory participants filled in an experience narrative report: three
+          words to describe it, an overall rating, and the Geneva Emotion Wheel
+          to record what they had felt.
 
-          The analysis moved from the particular to the general. Two
-          researchers independently coded an initial set of interviews and
-          identified 38 candidate triggers. Consolidating these left 20, once
-          emotions such as surprise or wonder were set aside as the results of
-          an experience rather than its causes. Applying them to all 175
-          memories revealed three more, for a final set of **23 triggers**,
-          among them *authenticity*, *connection*, *curation*, *inspiration*,
-          *introspection*, *provocation* and *togetherness*. Each can be
-          positive or negative, and memorable visits almost always combine
+          Two researchers coded an initial set of interviews independently and
+          came up with 38 possible triggers. We merged these down to 20,
+          setting aside emotions such as surprise or wonder, which are results
+          of an experience and not its causes. Coding all 175 memories turned
+          up three more, for a final set of **23 triggers**, including
+          *authenticity*, *connection*, *curation*, *inspiration*,
+          *introspection*, *provocation* and *togetherness*. Any trigger can be
+          positive or negative, and memorable visits nearly always involve
           several.
         quote:
           text: "“The image I saw … this told me you can express your passion, you can express your emotion, you can share what’s inside you and shed the repressive upbringing.”"
@@ -228,70 +222,138 @@ studies:
               alt: "The demographic sheet's first page: a short introduction to the Experience Narrative Report, then gender, age, nationality and how often the person visited museums in the last year."
             - src: assets/portfolio/narrative-report-2-visitor-identities.jpg
               alt: "The demographic sheet's second page, asking which kind of museum visitor the person identifies with most: Explorer, Facilitator, Professional or Hobbyist, Experience Seeker, or Recharger."
-          caption: "The study's paper forms. The narrative sheet (top) asks for three words and an overall rating, then captures the emotional response: participants marked only the emotions they recalled, and how intensely they felt them. The demographic sheet (below) asks about the person and which of five kinds of museum visitor they are."
-      - heading: Study 2 · Testing at scale
+          caption: "The study's paper forms. On the narrative sheet, at the top, participants gave three words and an overall rating, then marked only the emotions they remembered feeling and how strongly. The demographic sheet below asks about the person and which of five kinds of museum visitor they identify with."
+      - heading: Study 2 · Survey
         body: |-
-          To test whether the triggers held beyond the lab, we ran a
+          To see whether the triggers held up outside the lab, we ran a
           fifteen-minute online survey with 353 participants, representative
-          of the US population by gender, age and ethnic origin. Each described
-          one memorable museum visit, selected every trigger that explained why
-          it had stayed with them, rated each as positive or negative, and
-          could propose triggers we had missed.
+          of the US population by gender, age and ethnic origin. Each person
+          described one memorable museum visit, selected every trigger that
+          helped explain why it had stayed with them, rated each one as
+          positive or negative, and could suggest triggers we had missed.
 
-          Every trigger was chosen many times, and no proposal called for a new
-          one; instead, participants' suggestions sharpened two definitions,
-          extending *play*, for example, to include digital technologies.
-          Across both studies, the triggers accounted for 539 memories of
-          museums in 44 countries. Participants chose nine triggers per memory
-          on average, and no memory rested on a single trigger. The most
-          common, each chosen by more than half of participants, were
-          *learning*, *atmosphere*, *authenticity*, *aesthetics*,
-          *togetherness*, *discovery* and *gratitude*; *togetherness* alone
-          appeared in 61 percent of memories.
+          Every trigger was chosen many times, and every new trigger that
+          participants proposed already fell within the 23, though their
+          suggestions did help us sharpen two definitions. *Play*, for example, now includes digital technologies.
+          Across both studies, the triggers covered 539 memories of museums in
+          44 countries. Participants chose nine triggers per memory on average,
+          and no memory came down to a single trigger. The most common, each
+          chosen by more than half of participants, were *learning*,
+          *atmosphere*, *authenticity*, *aesthetics*, *togetherness*,
+          *discovery* and *gratitude*. *Togetherness* alone appeared in 61
+          percent of memories: in most memorable visits, other people were
+          part of what made the experience matter. That underlines the role of
+          museums as social and communal spaces, and suggests that designing
+          for visits shared with others deserves as much attention as
+          designing for the individual visitor.
 
-          The data also showed how meaning varies by audience. Visitors who
-          come to recharge chose *spirituality* more often, while professionals
-          and hobbyists leaned toward *authenticity*, *contribution* and
-          *gratitude*. Older participants more often chose *curation* and
-          *spirituality*, suggesting that room for reflection and
-          contemplation may matter more as visitors age. Facilitators, who
-          come mainly to support someone else's visit, never chose
-          *introspection* or *spirituality* and chose *discovery* less often,
-          perhaps because their attention rests on what their companions find
-          rather than on their own experience.
-      - heading: From findings to a design tool
+          Meaning also varied by audience. Visitors who come to recharge chose
+          *spirituality* more often, while professionals and hobbyists leaned
+          toward *authenticity*, *contribution* and *gratitude*. Older
+          participants chose *curation* and *spirituality* more often, which
+          suggests that space for reflection may matter more as people age.
+          Facilitators, who mainly come to support someone else's visit, never
+          chose *introspection* or *spirituality* and chose *discovery* less
+          often, perhaps because their attention is on what their companions
+          are finding.
+      - heading: The MyMuEx framework
         body: |-
-          To make the findings usable in practice, we translated them into the
-          **My Museum Experiences (MyMuEx) framework**. It places the 23
-          triggers within two dimensions that emerged from the second study:
-          *when* a trigger takes effect (before, during or after a visit, or
-          across many visits over time) and *for whom* (the individual, their
-          community, or society).
+          To make the findings usable in practice, we turned them into the
+          **My Museum Experiences (MyMuEx) framework**. It arranges the 23
+          triggers along two dimensions that came out of the second study:
+          *when* a trigger takes effect, whether before, during or after a
+          visit or across many visits over time, and *for whom*, meaning the
+          individual, their community or society.
 
-          The framework is accompanied by a deck of cards, one per trigger,
-          designed for two activities. In **ideation**, a team selects three or
-          four triggers, considers how they might reinforce one another, and
-          asks questions such as *how might we make visitors feel like a VIP
-          after the visit?* In **evaluation**, visitors choose the cards that
-          describe their own visit, giving museum staff and visitors a shared
-          vocabulary for what worked and what did not.
+          Each trigger also has its own card, and the deck is designed for two
+          activities. For **ideation**, a team picks three or four triggers,
+          thinks about how they could reinforce each other, and asks questions
+          like *how might we make visitors feel like a VIP after the visit?*
+          For **evaluation**, visitors choose the cards that describe their own
+          visit, which gives museum staff and visitors a shared vocabulary for
+          what worked and what didn't.
+        wheel:
+          hint: Hover over or tap a trigger, or a word at the center, to see what it means.
+          triggers:
+            - name: Access
+              def: Positive or negative experiences relating to museum admittance, accessibility, usability of museum technologies, and general access to the artwork or objects on display.
+            - name: Aesthetics
+              def: Positive or negative impressions of the appearance, detail, and/or craftsmanship of an object or environment.
+              note: One of the seven triggers chosen by more than half of Study 2 participants.
+            - name: Anticipation
+              def: Positive or negative experiences relating to preconceived notions based on prior knowledge, social trends, or hype.
+            - name: Atmosphere
+              def: Impactful or immersive environments, real or virtual, or environments that are underwhelming or distracting.
+              note: One of the seven triggers chosen by more than half of Study 2 participants.
+            - name: Authenticity
+              def: Appreciation of the authenticity, or inauthenticity, of an object or environment based on factors such as tangibility, tradition, historical value, or artisanal quality.
+              note: One of the seven triggers chosen by more than half of Study 2 participants.
+            - name: Connection
+              def: Compassion or connection to people across history and/or the human condition, or apathy and estrangement from others.
+            - name: Contribution
+              def: Positive or negative experiences while contributing directly to an artwork, performance, or exhibition.
+            - name: Curation
+              def: Positive or negative experiences relating to the design of museum exhibitions or other curatorial elements of the museum.
+            - name: Discovery
+              def: Exploratory experiences that led to new discoveries, or restricted exploration and discovery.
+              note: One of the seven triggers chosen by more than half of Study 2 participants.
+            - name: Fondness
+              def: A positive or negative sense of nostalgia or longing for people, places, and time periods.
+            - name: Formation
+              def: Positive or negative formative experiences from childhood, or other kinds of first times with the museum.
+            - name: Gratitude
+              def: Being honored, humbled, or experiencing a sense of gratitude, or ingratitude, as a result of an experience.
+              note: One of the seven triggers chosen by more than half of Study 2 participants.
+            - name: Inspiration
+              def: Feeling inspired or empowered, or feeling uninspired and disempowered, as a result of an experience.
+            - name: Introspection
+              def: Positive or negative introspective, self-reflective, philosophical, or contemplative experiences.
+            - name: Learning
+              def: Acquiring new knowledge or understanding, or a lack thereof, as a result of an experience.
+              note: One of the seven triggers chosen by more than half of Study 2 participants.
+            - name: Play
+              def: Active, playful engagement with objects, exhibits, technologies, and/or spaces, or boredom and disinterest during an experience.
+            - name: Proclivity
+              def: Positive or negative experiences related to personal, educational, or professional interests.
+            - name: Provocation
+              def: Polarizing, subversive, or unnerving subjects that instill a sense of irony, satire, or contradiction.
+              note: Among the triggers chosen least often in Study 2.
+            - name: Responsibility
+              def: Moral conflicts, or reflections on moral or ethical practice or correct behavior.
+              note: Among the triggers chosen least often in Study 2.
+            - name: Spirituality
+              def: Religious, spiritual, or metaphysical experiences or crises.
+              note: Among the triggers chosen least often in Study 2.
+            - name: Togetherness
+              def: Positive or negative social experiences with friends, family, or other people.
+              note: Chosen by 61 percent of Study 2 participants, one of the seven chosen by more than half.
+            - name: Trauma
+              def: Painful or traumatic experiences relating to feelings of guilt, shame, embarrassment, or disgust, or a sense of trauma resolution and/or catharsis.
+              note: Chosen in only 6 percent of Study 2 memories, often at memorial museums.
+            - name: VIP
+              def: Special access, a personalized experience, and/or celebrity status, or feeling unwelcome and devalued.
+              note: Among the triggers chosen least often in Study 2.
+          center:
+            before: { name: Before, kind: Time, def: "Influences that come before the visit, such as anticipation, prior experience, or a personal connection." }
+            during: { name: During, kind: Time, def: "Triggers at work in the museum itself, over the course of the visit." }
+            after: { name: After, kind: Time, def: "Reflection after the visit, sometimes returning to it throughout a person's life." }
+            atemporal: { name: Atemporal, kind: Time, def: "Meaning found across time, often through regular visits to the same place, with elements of past, present and future at once." }
+            individual: { name: Individual, kind: Scope, def: "Experiences whose impact rests with a single person." }
+            community: { name: Community, kind: Scope, def: "Experiences shared by a small group or community of people, such as a family visiting together." }
+            society: { name: Society, kind: Scope, def: "Experiences that involve diverse communities, or confront visitors with ideas at a national or global scale, such as war, migration, or climate change." }
+          caption: "The MyMuEx framework: 23 triggers around a center that places each experience in time, before, during or after a visit, or across many visits, and in scope, from the individual to their community and society."
         image:
-          row:
-            - src: assets/portfolio/mymuex-wheel.jpg
-              ratio: 1
-              alt: "The MyMuEx framework as a color wheel of 23 triggers, from Access, Aesthetics and Anticipation around to Togetherness, Trauma and VIP. At its center, a person sits within the scopes Individual, Community and Society, framed by the times Before, During, After and Atemporal."
-            - src: assets/portfolio/mymuex-cards.jpg
-              ratio: 1.402
-              alt: "Two MyMuEx cards. Access: positive or negative experiences relating to museum admittance, accessibility concerns, usability of museum technologies, and general access to artwork or objects on display. Aesthetics: positive or negative impressions of the appearance, detail, or craftsmanship of an object or environment."
-          caption: "The MyMuEx framework: 23 triggers set around the individual, their community and society, before, during and after a visit, and two of its cards, which turn each trigger into a prompt a team can work with."
-      - heading: Looking ahead
+          src: assets/portfolio/mymuex-cards.jpg
+          alt: "Two MyMuEx cards. Access: positive or negative experiences relating to museum admittance, accessibility concerns, usability of museum technologies, and general access to artwork or objects on display. Aesthetics: positive or negative impressions of the appearance, detail, or craftsmanship of an object or environment."
+          caption: Two of the framework's cards, each of which turns a trigger into a prompt a team can use.
+      - heading: Limitations and next steps
         body: |-
-          Our participants were English speakers, primarily from Europe and the
+          Our participants were English speakers, mostly from Europe and the
           United States, and meaning is shaped by culture and language. The
-          natural next step is to test the triggers in other languages and
-          regions, and in purely digital settings, where a trigger such as
+          next step would be to test the triggers in other languages and
+          regions, and in purely digital settings, where a trigger like
           *authenticity*, the appreciation of an object's physical presence
-          and history, has to be reimagined.
+          and history, would need to be rethought.
 
   # ---------------------------------------------------------------------------
   - id: beyond-words
@@ -299,7 +361,7 @@ studies:
     theme: cultural-heritage
     kicker: Interface design · Open standards
     title: Beyond Words, in the Galleries
-    gloss: Interactive exhibition design using the International Image Interoperability Framework (IIIF)
+    gloss: Interactive exhibition design built on the IIIF image standard
     facts:
       Role: Built the IIIF image-viewer interface, for Harvard Arts & Humanities Research Computing
       Exhibition: "*Beyond Words: Illuminated Manuscripts in Boston Collections*, fall 2016, at Boston College's McMullen Museum, Harvard's Houghton Library and the Isabella Stewart Gardner Museum"
@@ -312,50 +374,49 @@ studies:
     image:
       src: assets/portfolio/beyond-words-gallery.jpg
       alt: A gallery with two open manuscripts on stands inside a glass display case. On the wall beside the case, a mounted tablet shows the same books in the image viewer, with a strip of page thumbnails along the bottom.
-      caption: At Boston College's McMullen Museum, manuscripts behind glass and, beside them, a wall-mounted tablet on which visitors could turn every page.
+      caption: At Boston College's McMullen Museum, manuscripts behind glass with a wall-mounted tablet beside them, where visitors could turn every page.
     sections:
-      - heading: The problem
+      - heading: Background
         body: |-
-          A manuscript in a display case can show only a single opening.
-          Visitors cannot turn its pages, examine its details closely, or learn
-          what the curators know about the object before them. Some objects
-          posed a still greater challenge: manuscript rolls so long that a
-          case could display only a short stretch of them, leaving most of the
-          text and imagery out of view.
-      - heading: What we built
+          A manuscript in a display case can only show one opening. Visitors
+          can't turn the pages, look closely at the details, or find out what
+          the curators know about it. Some objects were even harder to show.
+          A few were manuscript rolls so long that a case could hold only a
+          short stretch, which left most of the text and imagery out of sight.
+      - heading: The viewer
         body: |-
-          We created annotated IIIF manifests for objects in the exhibition
-          and presented them in the galleries through Mirador, an open-source
-          image viewer. Visitors could explore each digitized object alongside
-          the original, follow a roll from end to end, and zoom in far enough
-          to see individual brushstrokes and letterforms. Scholarly
-          annotations by the exhibition's curators sat directly on the
-          passages and images they describe.
+          We created annotated IIIF manifests for objects in the exhibition and
+          showed them in the galleries through Mirador, an open-source image
+          viewer. Next to the originals, visitors could explore each digitized
+          object, follow a roll from one end to the other, and zoom in far
+          enough to see individual brushstrokes and letterforms. The curators'
+          annotations appeared directly on the passages and images they
+          describe.
         image:
           video: assets/portfolio/beyond-words-mirador.mp4
           src: assets/portfolio/beyond-words-mirador.jpg
           alt: "Screen recording of the Mirador viewer: zooming into the illuminated roll Chronique anonyme universelle, opening curators' annotations on its painted medallions, and comparing details side by side in several windows."
-          caption: "Within the viewer, the *Chronique anonyme universelle*, a roll far longer than any case could show: seen whole, then explored in deep zoom, with the curators' notes on its medallions and details compared side by side."
-      - heading: Curators, testing and the galleries
+          caption: "The *Chronique anonyme universelle* in the viewer. The roll is far longer than any display case, so visitors could see it whole, zoom in on details, read the curators' notes on its medallions and compare details side by side."
+      - heading: Working with curators and testing
         body: |-
-          The annotations rested on close collaboration with the exhibition's
-          faculty and curators. I worked with them to gather and shape the
-          information for each object, so that every note in the viewer
-          carried their scholarship.
+          The annotations depended on close work with the exhibition's faculty
+          and curators. I worked with them to gather and edit the information
+          for each object, so that the notes in the viewer reflected their
+          research.
 
-          We ran user tests with stakeholders and observed visitors using the
-          viewer in the galleries themselves, watching how people approached
-          the tablets alongside the objects on display.
-      - heading: Built on an open standard
+          We ran user tests with stakeholders and observed visitors in the
+          galleries, watching how people used the tablets alongside the
+          objects on display.
+      - heading: Why IIIF
         body: |-
           Because IIIF is an open standard, the same images and annotations
-          function in any compatible viewer and at each of the lending
-          institutions, rather than being confined to a single kiosk.
-      - heading: Where it led
+          work in any compatible viewer and at each of the lending
+          institutions, not just on one kiosk.
+      - heading: Later work
         body: |-
-          The same approach later underpinned a digital critical edition of a
+          I used the same approach for a digital critical edition of a
           sixteenth-century bilingual manuscript at the Biblioteca Apostolica
-          Vaticana, which I presented with A. Phillips at the IIIF Conference
-          in Vatican City in 2017. I also taught *Hacking Mirador* workshops
-          across Harvard, enabling scholars to build IIIF projects of their
+          Vaticana, which A. Phillips and I presented at the IIIF Conference in
+          Vatican City in 2017. I also taught *Hacking Mirador* workshops
+          across Harvard so that scholars could build IIIF projects of their
           own.

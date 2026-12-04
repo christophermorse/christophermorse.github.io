@@ -100,7 +100,7 @@
           0 0 0 1.25mm #c8b68f;
       }
       h1 {
-        font: 400 28pt/1 var(--display);
+        font: 400 22pt/1 var(--display);
         margin: 0;
       }
       .position {
@@ -110,6 +110,9 @@
       }
       .contact {
         margin: 1.2mm 0 0;
+      }
+      .contact + .contact {
+        margin-top: 0.4mm;
         font-size: 9pt;
       }
       .contact span {
@@ -144,6 +147,10 @@
         margin: 0 0 1.4mm;
         text-align: justify;
         hyphens: auto;
+      }
+      .summary a {
+        white-space: nowrap;
+        hyphens: none;
       }
       .summary p:first-child::first-letter {
         font: 400 25pt/0.82 var(--display);

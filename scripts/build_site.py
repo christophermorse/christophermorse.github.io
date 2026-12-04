@@ -562,6 +562,188 @@ def render_chart(chart):
     )
 
 
+def render_flow(flow):
+    """A small how-it-works diagram in HTML: one source node feeding several lanes,
+    each lane a route (`via`) to the people it reaches (`to`). Lanes run as rows on
+    wide screens and side by side, under the source, on phones."""
+
+    def node(n, cls, style=""):
+        items = "".join(f"<li>{markdown(i)}</li>" for i in n.get("items", []))
+        note = f'<span class="nn">{markdown(n["note"])}</span>' if n.get("note") else ""
+        return (
+            f'<div class="node {cls}" style="{style}"><strong>{markdown(n["title"])}</strong>'
+            + (f"<ul>{items}</ul>" if items else "")
+            + note
+            + "</div>"
+        )
+
+    heads = "".join(f'<span class="fh">{markdown(h)}</span>' for h in flow.get("heads", []))
+    lanes = flow["lanes"]
+    body = node(flow["source"], "src", f"--rows:{len(lanes)}")
+    for k, lane in enumerate(lanes, start=1):
+        at = f"--row:{k + 1};--lane:{k}"
+        body += (
+            f'<span class="arr a1" style="{at}" aria-hidden="true"></span>'
+            + node(lane["via"], "via", at)
+            + f'<span class="arr a2" style="{at}" aria-hidden="true"></span>'
+            + node(lane["to"], "to", at)
+        )
+    caption = f"<figcaption>{markdown(flow['caption'])}</figcaption>" if flow.get("caption") else ""
+    title = f'<h4>{markdown(flow["title"])}</h4>' if flow.get("title") else ""
+    return (
+        f'<figure class="flow">{title}<div class="flow-grid" style="--lanes:{len(lanes)}">'
+        f"{heads}{body}</div>{caption}</figure>"
+    )
+
+
+WHEEL_SCRIPT = """
+(function () {
+  document.querySelectorAll("figure.wheel").forEach(function (fig) {
+    var data = JSON.parse(fig.querySelector("script[type='application/json']").textContent);
+    var svg = fig.querySelector("svg"), panel = fig.querySelector(".wheel-panel");
+    var kind = panel.querySelector(".wp-kind"), name = panel.querySelector(".wp-name"),
+        def = panel.querySelector(".wp-def"), note = panel.querySelector(".wp-note");
+    function show(el) {
+      var d = data[el.getAttribute("data-k")];
+      if (!d) return;
+      svg.querySelectorAll(".on").forEach(function (e) { e.classList.remove("on"); });
+      el.classList.add("on");
+      svg.classList.add("picked");
+      kind.textContent = d.kind;
+      name.textContent = d.name;
+      def.textContent = d.def;
+      note.textContent = d.note || "";
+      panel.style.setProperty("--w", d.color || "var(--rule)");
+      panel.classList.add("set");
+    }
+    svg.querySelectorAll("[data-k]").forEach(function (el) {
+      ["mouseenter", "focus", "click"].forEach(function (ev) {
+        el.addEventListener(ev, function () { show(el); });
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(el); }
+      });
+    });
+  });
+})();
+"""
+
+
+def render_wheel(wheel):
+    """The MyMuEx wheel as an SVG drawn here: a ring of triggers around a center of
+    time (the square) and scope (the circle). Hovering, tapping or tabbing to any
+    part shows its definition beside the wheel; every definition is also listed
+    in plain HTML beneath, for readers without scripts."""
+    import math
+
+    triggers = wheel["triggers"]
+    n = len(triggers) + 1  # one segment at the top holds the emblem
+    step = 360 / n
+    R, r, rt = 196, 112, 154
+
+    def pt(radius, deg):
+        a = math.radians(deg - 90)
+        return radius * math.cos(a), radius * math.sin(a)
+
+    def wedge(i):
+        a0, a1 = i * step - step / 2, i * step + step / 2
+        (x0, y0), (x1, y1) = pt(R, a0), pt(R, a1)
+        (x2, y2), (x3, y3) = pt(r, a1), pt(r, a0)
+        return (f"M{x0:.2f},{y0:.2f}A{R},{R} 0 0 1 {x1:.2f},{y1:.2f}"
+                f"L{x2:.2f},{y2:.2f}A{r},{r} 0 0 0 {x3:.2f},{y3:.2f}Z")
+
+    # the printed wheel's own sequence, yellow at the emblem round to yellow-green
+    palette = wheel.get("colors") or [
+        "#e8d419", "#f2c21b", "#f4ae1d", "#f2981f", "#ee8522", "#ea7224", "#e65a27",
+        "#e0412a", "#d6282c", "#c8204f", "#bd1c78", "#902989", "#6c3290", "#583b95",
+        "#3f4b9c", "#2f62a8", "#1e74b4", "#1a86bd", "#1e98bf", "#1a8f87", "#118a58",
+        "#3a9c3f", "#7db13c", "#b7cb2e",
+    ]
+
+    def color(i):
+        return palette[i % len(palette)]
+
+    def ink(hexcolor):
+        # white labels where they read clearly, the page's ink on the light yellows
+        rgb = [int(hexcolor[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+        lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+        lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+        return "#fff" if 1.05 / (lum + 0.05) >= 2.6 else "#2a231c"
+
+    data, segs = {}, []
+    # the emblem: a diamond holding a small temple front, as on the printed wheel
+    ex, ey = pt(rt, 0)
+    segs.append(
+        f'<g class="emb"><path d="{wedge(0)}" fill="{color(0)}" stroke="#fff" stroke-width="1.2"/>'
+        f'<g transform="translate({ex:.2f},{ey:.2f})" fill="none" stroke="{ink(color(0))}" stroke-width="2">'
+        f'<path d="M0,-17L13,0L0,17L-13,0Z"/><path d="M-7,-2h14M-6,1v7M-2,1v7M2,1v7M6,1v7M-8,9h16M-7,-2l7,-6l7,6"/></g></g>'
+    )
+    for i, t in enumerate(triggers, start=1):
+        key = f"t{i}"
+        c = color(i)
+        data[key] = {"kind": "Trigger", "name": t["name"], "def": t["def"], "note": t.get("note", ""), "color": c}
+        mid = i * step
+        x, y = pt(rt, mid)
+        rot = mid - 90 if mid <= 180 else mid + 90
+        segs.append(
+            f'<g class="seg" data-k="{key}" tabindex="0" role="button" aria-label="{html.escape(t["name"])}">'
+            f'<path d="{wedge(i)}" fill="{c}" stroke="#fff" stroke-width="1.2"/>'
+            f'<text x="{x:.2f}" y="{y:.2f}" fill="{ink(c)}" transform="rotate({rot:.2f} {x:.2f} {y:.2f})" '
+            f'text-anchor="middle" dominant-baseline="central">{html.escape(t["name"].upper())}</text></g>'
+        )
+
+    center = wheel.get("center", {})
+    for key, v in center.items():
+        data[key] = {"kind": v["kind"], "name": v["name"], "def": v["def"], "color": "#9a9389"}
+
+    def ctr(key, inner):
+        if key not in center:
+            return inner
+        return (f'<g class="ctr" data-k="{key}" tabindex="0" role="button" '
+                f'aria-label="{html.escape(center[key]["name"])}">{inner}</g>')
+
+    g, band = 66, 13  # half-width of the time square, and its band
+    side = lambda k, x, y, rot: ctr(k, (
+        f'<text x="{x}" y="{y}" transform="rotate({rot} {x} {y})" text-anchor="middle" '
+        f'dominant-baseline="central" class="sq">{html.escape(center.get(k, {}).get("name", k).upper())}</text>'))
+    square = (
+        f'<rect x="{-g}" y="{-g}" width="{2*g}" height="{2*g}" fill="none" stroke="#b5aea3" stroke-width="{band}"/>'
+        + side("atemporal", 0, -g, 0) + side("during", 0, g, 0)
+        + side("before", -g, 0, -90) + side("after", g, 0, 90)
+    )
+    scope_r = 46
+    arc = lambda pid, a0, a1: (
+        f'<path id="{pid}" fill="none" d="M{pt(scope_r, a0)[0]:.2f},{pt(scope_r, a0)[1]:.2f}'
+        f'A{scope_r},{scope_r} 0 0 1 {pt(scope_r, a1)[0]:.2f},{pt(scope_r, a1)[1]:.2f}"/>')
+    scopes = (
+        arc("mx-ind", -55, 55) + arc("mx-com", 65, 175) + arc("mx-soc", 185, 295)
+        + "".join(
+            ctr(k, f'<text class="sc"><textPath href="#{pid}" startOffset="50%" text-anchor="middle">'
+                   f'{html.escape(center.get(k, {}).get("name", k).upper())}</textPath></text>')
+            for k, pid in (("individual", "mx-ind"), ("community", "mx-com"), ("society", "mx-soc"))
+        )
+        + '<circle r="34" fill="none" stroke="#b5aea3" stroke-width="4"/>'
+        + '<circle cy="-8" r="9" fill="#b5aea3"/><path d="M-17,22a17,17 0 0 1 34,0Z" fill="#b5aea3"/>'
+    )
+    hint = html.escape(wheel.get("hint", ""))
+    listing = "".join(
+        f"<dt>{html.escape(t['name'])}</dt><dd>{html.escape(t['def'])}</dd>" for t in triggers
+    )
+    caption = f"<figcaption>{markdown(wheel['caption'])}</figcaption>" if wheel.get("caption") else ""
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return (
+        '<figure class="wheel"><div class="wheel-body">'
+        '<svg viewBox="-200 -200 400 400" role="group" aria-label="The MyMuEx framework, interactive">'
+        + "".join(segs) + square + scopes + "</svg>"
+        f'<div class="wheel-panel" aria-live="polite"><span class="wp-kind">MyMuEx</span>'
+        f'<strong class="wp-name">23 triggers</strong><p class="wp-def">{hint}</p><p class="wp-note"></p></div>'
+        "</div>"
+        f'<details class="chart-data wheel-list"><summary>All 23 triggers</summary><dl>{listing}</dl></details>'
+        f"{caption}"
+        f'<script type="application/json">{payload}</script><script>{WHEEL_SCRIPT}</script></figure>'
+    )
+
+
 def render_study(study, numeral, drafts):
     def fact(value):
         # a mapping becomes one labeled line per group, e.g. Skills by area
@@ -585,8 +767,10 @@ def render_study(study, numeral, drafts):
             else ""
         )
         + (bullet_list(part["points"]) if part.get("points") else "")
+        + (render_wheel(part["wheel"]) if part.get("wheel") else "")
         + (render_figure(part["image"]) if part.get("image") else "")
         + (render_chart(part["chart"]) if part.get("chart") else "")
+        + (render_flow(part["flow"]) if part.get("flow") else "")
         + "</section>"
         for part in study.get("sections", [])
     )

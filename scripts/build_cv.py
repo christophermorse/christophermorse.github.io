@@ -107,14 +107,18 @@ def contact_links(person):
     linkedin = person["linkedin"]
     scholar = person["google_scholar"]["id"]
 
+    postal = [person[key] for key in ("address", "phone") if person.get(key)]
     contacts = [f'<a href="mailto:{email}">{email}</a>'] if email else []
-    contacts += [person[key] for key in ("phone", "address") if person.get(key)]
     contacts += [
         f'<a href="{site}">{bare_url(site)}</a>',
         f'<a href="https://www.linkedin.com/in/{linkedin}">linkedin.com/in/{linkedin}</a>',
         f'<a href="https://scholar.google.com/citations?user={scholar}">Google Scholar</a>',
     ]
-    return "".join(f"<span>{contact}</span>" for contact in contacts)
+    lines = [postal, contacts] if postal else [contacts]
+    return "".join(
+        '<p class="contact">' + "".join(f"<span>{c}</span>" for c in line) + "</p>"
+        for line in lines
+    )
 
 
 def render_header(person):
@@ -134,7 +138,7 @@ def render_header(person):
     return (
         f'<header><div class="ident">{photo}<div><h1>{html.escape(name)}</h1>'
         f'<p class="position">{markdown(person["position"])}</p>'
-        f'<p class="contact">{contact_links(person)}</p></div></div>'
+        f'{contact_links(person)}</div></div>'
         f'<div class="flourish"><i></i>{ornament}<i></i></div>'
         f'<div class="summary">{summary}</div></header>'
     )
@@ -191,7 +195,13 @@ def render_skills(cv):
         f'<dt>{markdown(group["category"])}</dt><dd>{markdown(", ".join(group["items"]))}</dd>'
         for group in cv["skills"]
     ]
-    languages = ", ".join(f'{l["language"]} ({l["level"]})' for l in cv["languages"])
+    spoken = [f'{l["language"]} ({l["level"]})' for l in cv["languages"] if "level" in l]
+    reading = [l["language"] for l in cv["languages"] if "level" not in l]
+    languages = ", ".join(spoken)
+    if reading:  # entries without a level: reading knowledge only
+        languages += "; reading knowledge of " + ", ".join(reading[:-1]) + (
+            f" and {reading[-1]}" if len(reading) > 1 else reading[-1]
+        )
     rows.append(f"<dt>Languages</dt><dd>{markdown(languages)}</dd>")
     return f'<dl class="skills">{"".join(rows)}</dl>'
 
@@ -325,6 +335,7 @@ def render_service(cv):
 def render_colophon(cv, person):
     updated = cv["meta"]["last_updated"]
     site = person["homepage"]
+    note = f" {markdown(person['colophon_note'])}" if person.get("colophon_note") else ""
     star = "M20 2L22.2 17.8L38 20L22.2 22.2L20 38L17.8 22.2L2 20L17.8 17.8Z"
     points = "".join(
         f'<path d="{star}" fill="none" stroke="{BRASS}" stroke-width=".7" '
@@ -336,7 +347,7 @@ def render_colophon(cv, person):
         f'<circle cx="20" cy="20" r="19" fill="none" stroke="{BRASS}" stroke-width=".5"/>'
         f'{points}<circle cx="20" cy="20" r="1.8" fill="{RUBRIC}"/></svg>'
         f"<span>Updated {MONTHS[updated.month - 1]} {updated.year}. The interactive edition "
-        f'lives at <a href="{site}">{bare_url(site)}</a>.</span></div>'
+        f'lives at <a href="{site}">{bare_url(site)}</a>.{note}</span></div>'
     )
 
 
