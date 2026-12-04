@@ -143,6 +143,84 @@ button {
   gap: 1.05rem;
   text-align: left;
 }
+/* the way to the portfolio: a small engraved plate, ruled twice in brass like an instrument's maker's plate */
+.plate {
+  align-self: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 1.05rem;
+  padding: 0.38rem 0.95rem 0.4rem 0.75rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--parch) 78%, white 22%);
+  border: 1px solid color-mix(in srgb, var(--brass) 75%, transparent);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--parch) 78%, white 22%),
+    inset 0 0 0 3px color-mix(in srgb, var(--brass) 35%, transparent),
+    0 6px 14px -12px var(--shadow);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.25s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.plate svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  align-self: center;
+  color: var(--brass);
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.plate .pl-t {
+  font-family: var(--sc);
+  letter-spacing: 0.05em;
+  font-size: 1.02rem;
+}
+.plate .pl-s {
+  font-family: var(--display);
+  font-style: italic;
+  color: var(--faded);
+  font-size: 0.98rem;
+}
+.plate:hover,
+.plate:focus-visible {
+  color: var(--rubric);
+  border-color: var(--rubric);
+  transform: translateY(-1px);
+}
+.plate:hover svg,
+.plate:focus-visible svg {
+  color: var(--rubric);
+  transform: rotate(45deg);
+}
+/* on an entry the study covers: a quiet link in its strand's color */
+.case {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+  color: var(--c);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+}
+.group .case .ib {
+  width: 0.62rem;
+  height: 0.62rem;
+  margin-top: 0;
+}
+.case:hover,
+.case:focus-visible {
+  border-bottom-color: var(--c);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate,
+  .plate svg {
+    transition: none;
+  }
+}
 /* the portrait is ringed like the instrument: a hairline, a breath of parchment, then brass */
 #portrait {
   flex: none;
@@ -852,6 +930,10 @@ button {
   }
   .who .ident {
     justify-content: flex-start;
+  }
+  .plate {
+    align-self: flex-start;
+    margin-top: 0.9rem;
   }
   /* the page itself stays still and only the layout scrolls inside it: phone browsers hide
      their toolbars as the page scrolls, which resizes the screen and jolts the dock */

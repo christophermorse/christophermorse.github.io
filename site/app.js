@@ -47,6 +47,14 @@ $("#name").addEventListener("click", (e) => {
   $(".layout").scrollTo(to); // on phones the layout scrolls, not the page (see style.css)
 });
 $("#pos").textContent = p.position.replace(/ · /g, ", ");
+/* an engraved plate under the name opens the portfolio of case studies */
+if (D.portfolio) {
+  const n = ["no", "one", "two", "three", "four", "five", "six"][D.portfolio.count] || D.portfolio.count;
+  $(".who").insertAdjacentHTML(
+    "beforeend",
+    `<a class="plate" href="${D.portfolio.href}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M20 3L22.2 17.8L37 20L22.2 22.2L20 37L17.8 22.2L3 20L17.8 17.8Z" fill="currentColor"/></svg><span class="pl-t">Selected Work</span><span class="pl-s">${n} case studies</span></a>`,
+  );
+}
 
 /* ---------- time state ---------- */
 /* the present is the viewer's own date, weighted like the build's dates (cv_common.decimal_year) */
@@ -383,17 +391,20 @@ function entry(it, lay) {
     rest = bul.slice(3),
     c = col(it.themes[0]);
   const lead = bullets(bul.slice(0, 3), c);
+  const cs = it.case
+    ? `<a class="case" href="${it.case}" style="--c:${c}">${spark(c)}Read the case study<span aria-hidden="true"> →</span></a>`
+    : "";
   if (lay === "card")
     return `<article class="card" id="e-${it.id}" style="--c:${col(it.themes[0])}">
     <div class="d">${esc(it.when)} · ${esc(it.kind)} ${stars(it)}</div><h3>${md(it.title)}</h3>${it.meta ? `<p class="m">${md(it.meta)}</p>` : ""}
-    ${it.quote ? `<blockquote lang="de">${esc(it.quote)}</blockquote>` : ""}${lead}${more(rest, c)}
+    ${it.quote ? `<blockquote lang="de">${esc(it.quote)}</blockquote>` : ""}${lead}${more(rest, c)}${cs}
     ${it.image ? `<figure class="shot"><img src="${it.image}" alt="">${it.credits ? `<figcaption>${md(it.credits)}</figcaption>` : ""}</figure>` : ""}</article>`;
   if (lay === "cite")
     return `<article class="cite" id="e-${it.id}"><svg class="bullet" viewBox="-6 -6 12 12" aria-hidden="true"><path d="${starPath(0, 0, 5.4, 5)}" fill="${col(it.themes[0])}"/></svg>
-    <div><h3>${md(it.title)}</h3><p class="m">${md(it.meta)} <span class="k">${esc(it.kind)}</span></p></div></article>`;
+    <div><h3>${md(it.title)}</h3><p class="m">${md(it.meta)} <span class="k">${esc(it.kind)}</span></p>${cs}</div></article>`;
   return `<article class="row" id="e-${it.id}"><div class="d">${esc(shortWhen(it.when))}</div>
     <div><h3>${md(it.title)}</h3>${it.meta ? `<p class="m">${md(it.meta)}</p>` : ""}
-      ${it.quote ? `<blockquote lang="de">${esc(it.quote)}</blockquote>` : ""}${lead}${more(rest, c)}</div>
+      ${it.quote ? `<blockquote lang="de">${esc(it.quote)}</blockquote>` : ""}${lead}${more(rest, c)}${cs}</div>
     ${it.image ? `<figure class="shot"><img src="${it.image}" alt="">${it.credits ? `<figcaption>${md(it.credits)}</figcaption>` : ""}</figure>` : `<span></span>`}</article>`;
 }
 function render() {

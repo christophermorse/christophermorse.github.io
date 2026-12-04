@@ -16,6 +16,8 @@
 #   - an `image` may instead hold `row`: pictures side by side at one height,
 #     each with src, alt and `ratio` (width / height), under one caption.
 #   - a section can also take a `quote` (text, cite), set as a pull quote.
+#   - `cv_entry` names the main page's entry for a study (title text, optional
+#     meta text); that entry then links here as a case study.
 #   - `card_kicker` (optional) is a shorter kicker for the contents card at
 #     the top; the study's own heading keeps the full `kicker`.
 # =============================================================================
@@ -38,6 +40,7 @@ intro: >-
 studies:
   # ---------------------------------------------------------------------------
   - id: sproochmaschinn
+    cv_entry: { title: Computational Linguist, meta: "Zenter fir" }
     theme: speech
     kicker: Product design · Speech technology
     title: sproochmaschinn.lu
@@ -161,6 +164,7 @@ studies:
 
   # ---------------------------------------------------------------------------
   - id: impressions
+    cv_entry: { title: "Impressions that last" }
     theme: hci-ux
     kicker: UX research · Human-computer interaction
     card_kicker: UX research · HCI
@@ -291,6 +295,7 @@ studies:
 
   # ---------------------------------------------------------------------------
   - id: beyond-words
+    cv_entry: { title: Senior Humanities Research Computing Specialist }
     theme: cultural-heritage
     kicker: Interface design · Open standards
     title: Beyond Words, in the Galleries

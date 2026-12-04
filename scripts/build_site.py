@@ -668,6 +668,29 @@ def write_portfolio(cv, drafts):
     return True
 
 
+def link_portfolio(data, drafts):
+    """Point the main page at the portfolio: a plate under the name, and a link on each entry a study covers."""
+    if not PORTFOLIO_FILE.exists():
+        return
+    portfolio = load_yaml(PORTFOLIO_FILE)
+    if not (portfolio.get("publish") or drafts):
+        return
+    studies = portfolio["studies"]
+    data["portfolio"] = {"href": "portfolio/", "count": len(studies)}
+    for study in studies:
+        match = study.get("cv_entry")
+        if not match:
+            continue
+        hits = [
+            it
+            for it in data["items"]
+            if match["title"] in it["title"] and match.get("meta", "") in (it.get("meta") or "")
+        ]
+        if len(hits) != 1:
+            raise SystemExit(f'portfolio.yaml: cv_entry of "{study["id"]}" matches {len(hits)} entries, not 1')
+        hits[0]["case"] = f'portfolio/#{study["id"]}'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -676,6 +699,7 @@ def main():
     args = parser.parse_args()
     cv = load_cv()
     data = site_data(cv)
+    link_portfolio(data, args.drafts)
     write_site(data)
     print(f'Built {OUTPUT / "index.html"} with {len(data["items"])} entries')
     if write_portfolio(cv, args.drafts):
