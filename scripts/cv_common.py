@@ -1,6 +1,7 @@
 """Loading and date handling shared by the website and PDF builds."""
 
 import datetime
+import html
 import re
 from pathlib import Path
 
@@ -92,3 +93,15 @@ def sort_key(value):
 def strip_markdown(text):
     """Remove the light markdown allowed in cv.yaml, keeping link text."""
     return re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", str(text)).replace("*", "")
+
+
+def markdown(text):
+    """Render cv.yaml's light markdown: *italic*, **bold** and [text](url)."""
+    text = html.escape(str(text).strip(), quote=False)
+    text = re.sub(
+        r"\[([^\]]+)\]\(([^)]+)\)",
+        lambda m: f'<a href="{html.escape(m[2])}">{m[1]}</a>',
+        text,
+    )
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    return re.sub(r"\*(.+?)\*", r"<i>\1</i>", text)

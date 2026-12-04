@@ -1,0 +1,632 @@
+/* the portfolio: the astrolabe's parchment and inks, set as a bound folio of case studies */
+.folio {
+  --measure: 46rem;
+  --c: var(--rubric);
+}
+.folio .sheet {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: clamp(18px, 3.5vh, 36px) clamp(20px, 5vw, 56px) 72px;
+}
+
+/* back to the instrument */
+.folio .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--sc);
+  letter-spacing: 0.045em;
+  font-size: 0.95rem;
+  color: var(--brass);
+  text-decoration: none;
+}
+.folio .back:hover {
+  color: var(--rubric);
+}
+
+/* masthead: the same ident as the main page, centered over a flourish */
+.folio .mast {
+  text-align: center;
+  padding: clamp(18px, 3vh, 30px) 0 1.6rem;
+  position: relative;
+}
+.folio .mast .ident {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.05rem;
+  text-align: left;
+}
+.folio .mast h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  line-height: 1;
+  margin: 0;
+}
+.folio .mast h1 a {
+  text-decoration: none;
+}
+.folio .mast .pos {
+  color: var(--faded);
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+}
+.folio #portrait {
+  width: clamp(70px, 9vw, 92px);
+}
+/* a hairline that fades at both ends, with a brass lozenge at its centre */
+.flourish {
+  height: 10px;
+  margin: 0 auto;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='10'%3E%3Cpath d='M26 0.5L30.5 5L26 9.5L21.5 5Z' fill='%238F7036'/%3E%3Ccircle cx='15' cy='5' r='1.2' fill='%238F7036'/%3E%3Ccircle cx='37' cy='5' r='1.2' fill='%238F7036'/%3E%3C/svg%3E")
+      center/52px 10px no-repeat,
+    linear-gradient(
+        90deg,
+        transparent,
+        var(--rule) 18%,
+        var(--brass) calc(50% - 26px),
+        transparent calc(50% - 26px) calc(50% + 26px),
+        var(--brass) calc(50% + 26px),
+        var(--rule) 82%,
+        transparent
+      )
+      center/100% 1px no-repeat;
+}
+
+/* title page */
+.folio .title {
+  text-align: center;
+  margin: 2.2rem 0 1.4rem;
+}
+.folio .title h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  line-height: 0.95;
+  margin: 0;
+}
+.folio .title p {
+  font-family: var(--display);
+  font-style: italic;
+  color: var(--faded);
+  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+  margin: 0.5rem 0 0;
+}
+.folio .intro {
+  max-width: var(--measure);
+  margin: 0 auto;
+  text-align: justify;
+  hyphens: auto;
+}
+.folio .intro::first-letter {
+  font-family: var(--display);
+  font-size: 3.4em;
+  line-height: 0.8;
+  float: left;
+  color: var(--rubric);
+  padding: 0.08em 0.1em 0 0;
+}
+
+/* contents: a card per study, its strand's color at the edge */
+.folio .contents {
+  list-style: none;
+  padding: 0;
+  margin: 2.2rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem;
+}
+.folio .contents a {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--parch) 72%, white 28%);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--c);
+  padding: 0.8rem 1rem 0.9rem;
+  transition:
+    transform 0.25s cubic-bezier(0.3, 0.7, 0.2, 1),
+    box-shadow 0.25s;
+}
+.folio .contents a:hover {
+  color: inherit;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -10px var(--shadow);
+}
+.folio .contents .n {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--c);
+}
+.folio .contents .k {
+  display: block;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--faded);
+  font-size: 0.92rem;
+  margin-top: 0.35rem;
+}
+.folio .contents .t {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  margin-top: 0.1rem;
+}
+.folio .contents .g {
+  display: block;
+  font-style: italic;
+  color: var(--faded);
+  font-size: 0.95rem;
+  margin-top: 0.3rem;
+  line-height: 1.4;
+}
+
+/* a study: numeral and title over a ruled foot, like a year's heading on the main page */
+.study {
+  margin-top: 3.6rem;
+  scroll-margin-top: 1.2rem;
+}
+.study > header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: 0 1.4rem;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 0.9rem;
+}
+.study .num {
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 7vw, 5.2rem);
+  line-height: 0.82;
+  color: var(--c);
+}
+.study .kicker {
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--rubric);
+}
+.study h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.1;
+  margin: 0.1rem 0 0;
+}
+.study .gloss {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  color: var(--faded);
+  margin-top: 0.25rem;
+}
+
+/* the facts: brass small-caps labels, as on the printed CV */
+.facts {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.3rem 1.1rem;
+  margin: 1.2rem 0 0;
+  padding: 0.9rem 1.1rem;
+  background: color-mix(in srgb, var(--parch) 72%, white 28%);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--c);
+}
+.facts dt {
+  font-family: var(--sc);
+  color: var(--brass);
+  letter-spacing: 0.03em;
+}
+.facts dd {
+  margin: 0;
+}
+.facts .fgroup {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+.facts .fgroup em {
+  font-style: italic;
+  color: var(--faded);
+  margin-right: 0.25rem;
+}
+
+.study figure {
+  margin: 1.6rem 0 0;
+}
+.study figure img,
+.study figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--parch) 60%, white 40%),
+    0 0 0 5px color-mix(in srgb, var(--brass) 40%, transparent),
+    0 14px 30px -18px var(--shadow);
+}
+.study figure .more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.study figure.pics .pics-items {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+.study figure.pics img {
+  min-width: 0;
+  object-fit: contain;
+  background: #fff;
+}
+@media (max-width: 640px) {
+  .study figure.pics .pics-items {
+    flex-direction: column;
+  }
+}
+.study figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--faded);
+  text-align: center;
+}
+
+/* charts: hairline grid, the strand inks, no ground of their own */
+.chart {
+  margin: 1.6rem 0 0;
+}
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1.2rem;
+  margin-bottom: 1.1rem;
+}
+.chart h4 {
+  font-family: var(--sc);
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+.chart .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--faded);
+}
+.chart .legend li {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.chart .legend li::before {
+  display: none;
+}
+.chart .sw {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  background: var(--s);
+}
+.plot {
+  position: relative;
+  height: clamp(11rem, 32vw, 15rem);
+  margin: 0 0 2rem 3.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.plot .gl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--v) / var(--max) * 100%);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+.plot .gl:first-child {
+  border-top-color: var(--faded);
+}
+.plot .gl span {
+  position: absolute;
+  right: 100%;
+  padding-right: 0.5rem;
+  transform: translateY(-50%);
+  font-size: 0.76rem;
+  color: var(--faded);
+}
+.plot .cols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 0 0.3rem;
+}
+.plot .col {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+.plot .bar {
+  position: relative;
+  width: min(40%, 1.5rem);
+  height: calc(var(--v) / var(--max) * 100%);
+  background: var(--s);
+  border-radius: 4px 4px 0 0;
+  transition: opacity 0.2s;
+}
+/* partial months: the same ink, hatched */
+.plot .partial .bar {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--s) 0 2.5px,
+    color-mix(in srgb, var(--s) 35%, transparent) 2.5px 5px
+  );
+}
+.plot .m {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 0.35rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--faded);
+}
+.plot .m > span {
+  position: relative;
+}
+.plot .m sup {
+  position: absolute;
+  left: 100%;
+  top: -0.1em;
+  font-size: 0.85em;
+  line-height: 1;
+}
+.plot .cols:hover .bar {
+  opacity: 0.4;
+}
+.plot .cols .bar:hover {
+  opacity: 1;
+}
+.plot .bar::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--parch);
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.15s;
+}
+.plot .start .bar::after {
+  left: 0;
+  transform: none;
+}
+.plot .end .bar::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.plot .bar:hover::after {
+  opacity: 1;
+}
+.chart-data {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+.chart-data summary {
+  font-family: var(--sc);
+  letter-spacing: 0.04em;
+  color: var(--brass);
+  cursor: pointer;
+  width: max-content;
+}
+.chart-data table {
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.chart-data th,
+.chart-data td {
+  padding: 0.15rem 1.2rem 0.15rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-weight: 400;
+}
+.chart-data td {
+  text-align: right;
+}
+.chart-data .total th,
+.chart-data .total td {
+  border-bottom: none;
+  font-weight: 500;
+}
+.chart-data thead th {
+  color: var(--faded);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 640px) {
+  .plot {
+    margin-left: 2.9rem;
+  }
+  .plot .cols {
+    gap: 0 0.12rem;
+  }
+  .plot .m {
+    font-size: 0.7rem;
+  }
+}
+
+/* sections: rubric small caps running out into a hairline */
+.study section {
+  margin-top: 1.9rem;
+  max-width: var(--measure);
+}
+.study h3 {
+  font-family: var(--sc);
+  font-weight: 400;
+  color: var(--rubric);
+  font-size: 1.18rem;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.study h3::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+.study section p {
+  margin: 0 0 0.8rem;
+}
+/* a pull quote: display italic, hung on the strand's color */
+.study blockquote.pull {
+  margin: 1.5rem 0 1.4rem;
+  padding: 0.1rem 0 0.1rem 1.3rem;
+  border-left: 3px solid var(--c);
+}
+.study blockquote.pull p {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1.2rem, 2vw, 1.4rem);
+  line-height: 1.4;
+  margin: 0;
+}
+.study blockquote.pull cite {
+  display: block;
+  margin-top: 0.55rem;
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--faded);
+  font-size: 0.92rem;
+}
+/* points: one small star to a line, struck in the study's strand color */
+.study ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.study li {
+  position: relative;
+  padding-left: 1.35rem;
+  margin: 0 0 0.6rem;
+}
+.study li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.5em;
+  width: 0.62rem;
+  height: 0.62rem;
+  background: var(--c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0Q5.4 4.6 10 5Q5.4 5.4 5 10Q4.6 5.4 0 5Q4.6 4.6 5 0Z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0Q5.4 4.6 10 5Q5.4 5.4 5 10Q4.6 5.4 0 5Q4.6 4.6 5 0Z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+
+/* draft notes: brass and dashed, so nothing unfinished can pass for finished */
+.todo {
+  margin-top: 1.8rem;
+  max-width: var(--measure);
+  border: 1.5px dashed var(--brass);
+  background: color-mix(in srgb, var(--halo) 9%, transparent);
+  padding: 0.8rem 1.1rem 0.5rem;
+  font-size: 0.97rem;
+}
+.todo strong {
+  font-family: var(--sc);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--brass);
+}
+.todo ul {
+  margin-top: 0.4rem;
+}
+.todo li::before {
+  background: var(--brass);
+}
+.draft-banner {
+  text-align: center;
+  font-family: var(--sc);
+  letter-spacing: 0.05em;
+  color: var(--brass);
+  border-bottom: 1px dashed var(--brass);
+  padding: 0.4rem 1rem;
+  font-size: 0.92rem;
+}
+
+/* colophon: the astrolabe's rose */
+.folio .colophon {
+  margin-top: 3.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--faded);
+  font-style: italic;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.folio .colophon svg {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 640px) {
+  .folio .mast .ident {
+    flex-direction: column;
+    text-align: center;
+  }
+  .study > header {
+    grid-template-columns: 1fr;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0 0;
+  }
+  .facts dd {
+    margin-bottom: 0.45rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio .contents a,
+  .plot .bar,
+  .plot .bar::after {
+    transition: none;
+  }
+}
+@media print {
+  .folio {
+    background: #fff;
+  }
+  .todo,
+  .draft-banner,
+  .folio .back {
+    display: none;
+  }
+  .study {
+    break-before: page;
+  }
+}

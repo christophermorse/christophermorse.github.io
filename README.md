@@ -31,6 +31,14 @@ person:
   email: name@example.com
 ```
 
+For a PDF tailored to one application, write a variant file in `variants/` (gitignored) that picks
+sections, keeps only the entries named, and rewrites fields, then build it with
+`python scripts/build_cv.py --variant variants/<name>.yaml`. `cv.yaml` and the site are untouched.
+
+The portfolio page (`/portfolio/`) is built from `portfolio.yaml`, with its pictures and videos in
+`assets/portfolio/`. It is published only while `publish: true`; with `publish: false` it is built only by
+`python scripts/build_site.py --drafts`, which also shows the "To fill in" notes for previewing locally.
+
 Run the tests with `pip install -r requirements-dev.txt && pytest`.
 
 ## Deployment

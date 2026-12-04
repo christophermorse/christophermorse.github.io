@@ -12,7 +12,16 @@ import sys
 import tempfile
 from pathlib import Path
 
-from cv_common import MONTHS, ROOT, load_cv, load_yaml, month_label, sort_key, year_range
+from cv_common import (
+    MONTHS,
+    ROOT,
+    load_cv,
+    load_yaml,
+    markdown,
+    month_label,
+    sort_key,
+    year_range,
+)
 
 DEFAULT_OUTPUT = ROOT / "Christopher_Morse_CV.pdf"
 PRIVATE_FILE = ROOT / "cv.private.yaml"
@@ -26,18 +35,6 @@ BROWSERS = (
 HARVARD = "Harvard University"
 BRASS = "#8F7036"
 RUBRIC = "#972B1A"
-
-
-def markdown(text):
-    """Render cv.yaml's light markdown: *italic*, **bold** and [text](url)."""
-    text = html.escape(str(text).strip(), quote=False)
-    text = re.sub(
-        r"\[([^\]]+)\]\(([^)]+)\)",
-        lambda m: f'<a href="{html.escape(m[2])}">{m[1]}</a>',
-        text,
-    )
-    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    return re.sub(r"\*(.+?)\*", r"<i>\1</i>", text)
 
 
 def linked(text, url):
@@ -89,7 +86,13 @@ def entry_row(when, title, organization, items=()):
 
 
 def section(title, body):
-    return f"<section><h2>{title}</h2>{body}</section>"
+    return f"<section><h2>{title}</h2>{body}</section>" if body else ""
+
+
+def subsection(heading, rows):
+    """A minor heading over its rows, or nothing when every row is left out."""
+    body = "".join(rows)
+    return f"<h4>{heading}</h4>{body}" if body else ""
 
 
 def bare_url(url):
@@ -147,7 +150,7 @@ def render_experience(cv):
         )
         for job in printed(cv["experience"])
     )
-    return section("Experience", "".join(rows))
+    return "".join(rows)
 
 
 def render_education(cv):
@@ -163,7 +166,7 @@ def render_education(cv):
         for entry in printed(cv["education"])
         if "kind" not in entry
     )
-    return section("Education", "".join(rows))
+    return "".join(rows)
 
 
 def render_grants(cv):
@@ -180,7 +183,7 @@ def render_grants(cv):
             [grant["description"]],
         )
         rows.append(f'<div class="grant">{row}</div>')
-    return section("Grants", "".join(rows))
+    return "".join(rows)
 
 
 def render_skills(cv):
@@ -190,7 +193,7 @@ def render_skills(cv):
     ]
     languages = ", ".join(f'{l["language"]} ({l["level"]})' for l in cv["languages"])
     rows.append(f"<dt>Languages</dt><dd>{markdown(languages)}</dd>")
-    return section("Skills &amp; Languages", f'<dl class="skills">{"".join(rows)}</dl>')
+    return f'<dl class="skills">{"".join(rows)}</dl>'
 
 
 def publication_row(entry):
@@ -206,11 +209,10 @@ def render_publications(cv):
     publications = cv["publications"]
     # The dissertation is named under Education.
     groups = (("Refereed", "refereed"), ("Essays &amp; Public Writing", "other"))
-    body = "".join(
-        f"<h4>{heading}</h4>" + "".join(publication_row(e) for e in printed(publications[key]))
+    return "".join(
+        subsection(heading, map(publication_row, printed(publications[key])))
         for heading, key in groups
     )
-    return section("Publications", body)
 
 
 def talk_content(talk):
@@ -226,7 +228,7 @@ def talk_content(talk):
 def render_talks(cv):
     talks = [t for t in printed(cv["talks"]) if not t.get("teaching")]
     rows = (line_row(month_label(t["date"]), talk_content(t)) for t in talks)
-    return section("Talks &amp; Workshops", "".join(rows))
+    return "".join(rows)
 
 
 def render_teaching(cv):
@@ -245,11 +247,10 @@ def render_teaching(cv):
         for w in printed(teaching["workshops"])
     ]
     sessions.sort(key=lambda s: sort_key(s[0]), reverse=True)
-    session_rows = "".join(line_row(month_label(date), text) for date, text in sessions)
-    return section(
-        "Teaching",
-        f"<h4>Courses</h4>{courses}<h4>Workshops &amp; Sessions</h4>{session_rows}",
-    )
+    session_rows = [line_row(month_label(date), text) for date, text in sessions]
+    if not session_rows:
+        return courses
+    return subsection("Courses", [courses]) + subsection("Workshops &amp; Sessions", session_rows)
 
 
 def render_organizing(cv):
@@ -269,11 +270,8 @@ def render_organizing(cv):
 
     elsewhere = newest_first(e for e in events if e["host"] != HARVARD)
     harvard = newest_first(e for e in events if e["host"] == HARVARD)
-    return section(
-        "Conferences &amp; Events Organized",
-        "".join(map(host_row, elsewhere))
-        + f"<h4>Digital Futures Consortium, {HARVARD}</h4>"
-        + "".join(map(consortium_row, harvard)),
+    return "".join(map(host_row, elsewhere)) + subsection(
+        f"Digital Futures Consortium, {HARVARD}", map(consortium_row, harvard)
     )
 
 
@@ -290,7 +288,7 @@ def render_radio(cv):
         if episodes:
             details += f" {len(episodes)} episodes."
         rows.append(line_row(when, f'{title}{closing_period(show["show"])} {muted(details)}'))
-    return section("Radio & Podcasts", "".join(rows))
+    return "".join(rows)
 
 
 def render_press(cv):
@@ -302,7 +300,7 @@ def render_press(cv):
         )
         for article in newest_first(printed(cv["media"]))
     )
-    return section("Press", "".join(rows))
+    return "".join(rows)
 
 
 def render_service(cv):
@@ -321,7 +319,7 @@ def render_service(cv):
         )
         for entry in printed(cv["activities"])
     )
-    return section("Service &amp; Memberships", editorial + activities)
+    return editorial + activities
 
 
 def render_colophon(cv, person):
@@ -342,24 +340,31 @@ def render_colophon(cv, person):
     )
 
 
-def render_document(cv, person):
-    body = "".join(
-        (
-            render_header(person),
-            render_experience(cv),
-            render_education(cv),
-            render_grants(cv),
-            render_skills(cv),
-            render_publications(cv),
-            render_talks(cv),
-            render_teaching(cv),
-            render_organizing(cv),
-            render_radio(cv),
-            render_press(cv),
-            render_service(cv),
-            render_colophon(cv, person),
-        )
-    )
+# Sections in their default order, with their default headings.
+SECTIONS = {
+    "experience": ("Experience", render_experience),
+    "education": ("Education", render_education),
+    "grants": ("Grants", render_grants),
+    "skills": ("Skills &amp; Languages", render_skills),
+    "publications": ("Publications", render_publications),
+    "talks": ("Talks &amp; Workshops", render_talks),
+    "teaching": ("Teaching", render_teaching),
+    "organizing": ("Conferences &amp; Events Organized", render_organizing),
+    "radio": ("Radio &amp; Podcasts", render_radio),
+    "press": ("Press", render_press),
+    "service": ("Service &amp; Memberships", render_service),
+}
+
+
+def render_document(cv, person, sections=tuple(SECTIONS), headings=None):
+    headings = headings or {}
+    body = render_header(person)
+    for key in sections:
+        if key not in SECTIONS:
+            sys.exit(f"unknown section {key!r}; expected one of {', '.join(SECTIONS)}")
+        heading, render = SECTIONS[key]
+        body += section(headings.get(key, heading), render(cv))
+    body += render_colophon(cv, person)
     author = f'{person["first_name"]} {person["last_name"]}'
     template = (ROOT / "site" / "cv_print.html").read_text(encoding="utf-8")
     return (
@@ -393,27 +398,75 @@ def print_to_pdf(document, output):
         )
 
 
-def apply_overrides(cv, overrides):
-    """Apply PDF-only edits from cv.private.yaml, keyed by section and entry title."""
-    for section, by_title in overrides.items():
-        entries = {entry.get("title") or entry.get("degree"): entry for entry in cv[section]}
+def entry_name(entry):
+    return entry.get("title") or entry.get("degree") or entry.get("show") or entry.get("role")
+
+
+def entries_at(cv, path, source):
+    """Return the entry list at a dotted path such as "publications.refereed"."""
+    node = cv
+    for part in path.split("."):
+        if not isinstance(node, dict) or part not in node:
+            sys.exit(f"{source}: no section {path!r} in cv.yaml")
+        node = node[part]
+    return node
+
+
+def apply_overrides(cv, overrides, source="cv.private.yaml"):
+    """Apply PDF-only edits, keyed by section (dotted for nested lists) and entry title."""
+    for path, by_title in overrides.items():
+        entries = {entry_name(entry): entry for entry in entries_at(cv, path, source)}
         for title, fields in by_title.items():
             if title not in entries:
-                sys.exit(f"cv.private.yaml: no {section} entry titled {title!r}")
+                sys.exit(f"{source}: no {path} entry titled {title!r}")
             entries[title].update(fields)
+
+
+def keep_only(cv, keep, source):
+    """Leave out every entry of each listed section except the titles named."""
+    for path, titles in keep.items():
+        entries = entries_at(cv, path, source)
+        missing = set(titles or ()) - {entry_name(entry) for entry in entries}
+        if missing:
+            sys.exit(f"{source}: no {path} entry titled {sorted(missing)[0]!r}")
+        for entry in entries:
+            entry["print"] = entry_name(entry) in (titles or ())
+
+
+def apply_variant(cv, person, variant, source):
+    """Tailor a copy of the CV for one application; cv.yaml itself is untouched."""
+    person.update(variant.get("person", {}))
+    for path, value in variant.get("replace", {}).items():
+        *parents, last = path.split(".")
+        node = entries_at(cv, ".".join(parents), source) if parents else cv
+        node[last] = value
+    keep_only(cv, variant.get("keep", {}), source)
+    apply_overrides(cv, variant.get("overrides", {}), source)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("output", nargs="?", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("output", nargs="?", type=Path)
+    parser.add_argument(
+        "--variant", type=Path, help="YAML file tailoring the PDF for one application"
+    )
     args = parser.parse_args()
 
     cv = load_cv()
     private = (load_yaml(PRIVATE_FILE) if PRIVATE_FILE.exists() else None) or {}
     apply_overrides(cv, private.get("pdf_overrides", {}))
     person = {**cv["person"], **private.get("person", {})}
-    print_to_pdf(render_document(cv, person), args.output.resolve())
-    print(f"Built {args.output}")
+    variant = load_yaml(args.variant) if args.variant else {}
+    if variant:
+        apply_variant(cv, person, variant, args.variant.name)
+    output = args.output or (
+        args.variant.parent / variant["output"] if "output" in variant else DEFAULT_OUTPUT
+    )
+    document = render_document(
+        cv, person, variant.get("sections", tuple(SECTIONS)), variant.get("headings")
+    )
+    print_to_pdf(document, output.resolve())
+    print(f"Built {output}")
 
 
 if __name__ == "__main__":

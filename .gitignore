@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 cv.private.yaml
 *.pdf
+
+# Tailored PDF editions: local only
+variants/

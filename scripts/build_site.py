@@ -1,12 +1,25 @@
 """Build the website from cv.yaml into _site/."""
 
+import argparse
+import html
 import json
 import shutil
 
-from cv_common import PRESENT, ROOT, load_cv, strip_markdown, timeline_position, timeline_span
+from cv_common import (
+    PRESENT,
+    ROOT,
+    load_cv,
+    load_yaml,
+    markdown,
+    strip_markdown,
+    timeline_position,
+    timeline_span,
+)
 
 OUTPUT = ROOT / "_site"
-STATIC_FILES = ("style.css", "app.js")
+STATIC_FILES = ("style.css", "app.js", "portfolio.css")
+PORTFOLIO_FILE = ROOT / "portfolio.yaml"
+NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
 
 # Short names used in timeline labels.
 INSTITUTION_LABELS = {
@@ -455,10 +468,218 @@ def write_site(data):
     (OUTPUT / ".nojekyll").touch()
 
 
+def paragraphs(text):
+    return "".join(f"<p>{markdown(p)}</p>" for p in str(text).split("\n\n") if p.strip())
+
+
+def bullet_list(points):
+    return "<ul>" + "".join(f"<li>{markdown(p)}</li>" for p in points) + "</ul>"
+
+
+def theme_color(study):
+    return f'style="--c: var(--t-{study["theme"]})"' if study.get("theme") else ""
+
+
+def render_figure(image):
+    if image.get("row"):
+        # pictures side by side at one height: each item's `ratio` (width / height) sets its share
+        items = "".join(
+            f'<img src="../{html.escape(i["src"])}" alt="{html.escape(i["alt"])}" loading="lazy" '
+            f'style="flex: {i.get("ratio", 1)} 1 0; aspect-ratio: {i.get("ratio", 1)}" />'
+            for i in image["row"]
+        )
+        caption = f'<figcaption>{markdown(image["caption"])}</figcaption>' if image.get("caption") else ""
+        return f'<figure class="pics"><div class="pics-items">{items}</div>{caption}</figure>'
+
+    """A framed picture or, when `video` is given, a silent looping clip with `src` as its poster.
+    `more` adds companion pictures in a row beneath it, under the same caption."""
+    caption = f'<figcaption>{markdown(image["caption"])}</figcaption>' if image.get("caption") else ""
+    alt = html.escape(image["alt"])
+    if image.get("video"):
+        # A silent loop, like a moving screenshot; controls let anyone pause it.
+        poster = f' poster="../{html.escape(image["src"])}"' if image.get("src") else ""
+        media = (
+            f'<video src="../{html.escape(image["video"])}"{poster} autoplay muted loop '
+            f'playsinline controls preload="metadata" aria-label="{alt}"></video>'
+        )
+    else:
+        media = f'<img src="../{html.escape(image["src"])}" alt="{alt}" loading="lazy" />'
+    if image.get("more"):
+        # companion pages, smaller and side by side beneath the main one
+        media += '<div class="more">' + "".join(
+            f'<img src="../{html.escape(m["src"])}" alt="{html.escape(m["alt"])}" loading="lazy" />'
+            for m in image["more"]
+        ) + "</div>"
+    return f"<figure>{media}{caption}</figure>"
+
+
+def render_chart(chart):
+    """Grouped monthly bars in plain HTML, so the text keeps the page's own type at any width.
+    Partial months are hatched; every figure is also in a table under the plot."""
+    months, series = chart["months"], chart["series"]
+    partial = chart.get("partial", {})
+    peak = max(v for s in series for v in s["values"])
+    step = chart.get("step", 20000)
+    top = -(-peak * 1.08 // step) * step  # headroom, rounded up to a gridline
+    lines = "".join(
+        f'<div class="gl" style="--v:{v}"><span>{v:,}</span></div>' for v in range(0, int(top) + 1, step)
+    )
+    cols = []
+    for i, month in enumerate(months):
+        edge = " start" if i < 2 else " end" if i >= len(months) - 2 else ""
+        part = " partial" if month in partial else ""
+        bars = "".join(
+            f'<span class="bar" style="--v:{s["values"][i]};--s:{s["color"]}" '
+            f'data-tip="{html.escape(month)} · {html.escape(s["short"])}: {s["values"][i]:,}"></span>'
+            for s in series
+        )
+        mark = "<sup>*</sup>" if part else ""
+        cols.append(f'<div class="col{edge}{part}">{bars}<span class="m"><span>{html.escape(month)}{mark}</span></span></div>')
+    legend = "".join(
+        f'<li><span class="sw" style="--s:{s["color"]}"></span>{html.escape(s["name"])}</li>' for s in series
+    )
+    head = "".join(f"<th scope=\"col\">{html.escape(s['short'])}</th>" for s in series)
+    rows = "".join(
+        f'<tr><th scope="row">{html.escape(m)}{" (" + html.escape(partial[m]) + ")" if m in partial else ""}</th>'
+        + "".join(f"<td>{s['values'][i]:,}</td>" for s in series)
+        + "</tr>"
+        for i, m in enumerate(months)
+    )
+    rows += (
+        '<tr class="total"><th scope="row">Total</th>'
+        + "".join(f"<td>{sum(s['values']):,}</td>" for s in series)
+        + "</tr>"
+    )
+    caption = f"<figcaption>{markdown(chart['caption'])}</figcaption>" if chart.get("caption") else ""
+    return (
+        f'<figure class="chart"><div class="chart-head"><h4>{markdown(chart["title"])}</h4>'
+        f'<ul class="legend">{legend}</ul></div>'
+        f'<div class="plot" style="--max:{int(top)}" aria-hidden="true">{lines}'
+        f'<div class="cols" style="--n:{len(months)}">{"".join(cols)}</div></div>'
+        f'<details class="chart-data"><summary>The figures</summary><table>'
+        f'<thead><tr><th scope="col">Month</th>{head}</tr></thead><tbody>{rows}</tbody></table></details>'
+        f"{caption}</figure>"
+    )
+
+
+def render_study(study, numeral, drafts):
+    def fact(value):
+        # a mapping becomes one labeled line per group, e.g. Skills by area
+        if isinstance(value, dict):
+            return "".join(
+                f'<span class="fgroup"><em>{html.escape(k)}</em> {markdown(v)}</span>' for k, v in value.items()
+            )
+        return markdown(value)
+
+    facts = "".join(
+        f"<dt>{html.escape(label)}</dt><dd>{fact(value)}</dd>" for label, value in study.get("facts", {}).items()
+    )
+    figure = render_figure(study["image"]) if study.get("image") else ""
+    sections = "".join(
+        f'<section><h3>{markdown(part["heading"])}</h3>'
+        + (paragraphs(part["body"]) if part.get("body") else "")
+        + (
+            f'<blockquote class="pull"><p>{markdown(part["quote"]["text"])}</p>'
+            f'<cite>{markdown(part["quote"]["cite"])}</cite></blockquote>'
+            if part.get("quote")
+            else ""
+        )
+        + (bullet_list(part["points"]) if part.get("points") else "")
+        + (render_figure(part["image"]) if part.get("image") else "")
+        + (render_chart(part["chart"]) if part.get("chart") else "")
+        + "</section>"
+        for part in study.get("sections", [])
+    )
+    todo = ""
+    if drafts and study.get("todo"):
+        todo = f'<aside class="todo"><strong>To fill in</strong>{bullet_list(study["todo"])}</aside>'
+    return (
+        f'<article class="study" id="{study["id"]}" {theme_color(study)}>'
+        f'<header><div class="num" aria-hidden="true">{numeral}</div><div>'
+        f'<div class="kicker">{markdown(study["kicker"])}</div>'
+        f'<h2>{markdown(study["title"])}</h2>'
+        f'<span class="gloss">{markdown(study["gloss"])}</span></div></header>'
+        f'<dl class="facts">{facts}</dl>{figure}{sections}{todo}</article>'
+    )
+
+
+def render_portfolio(portfolio, person, updated, drafts):
+    name = f'{person["first_name"]} {person["last_name"]}'
+    if person.get("suffix"):
+        name += f', {person["suffix"]}'
+    studies = portfolio["studies"]
+    contents = "".join(
+        f'<li><a href="#{s["id"]}" {theme_color(s)}><span class="n">{NUMERALS[i]}</span>'
+        f'<span class="k">{markdown(s.get("card_kicker") or s["kicker"])}</span><span class="t">{markdown(s["title"])}</span>'
+        f'<span class="g">{markdown(s["gloss"])}</span></a></li>'
+        for i, s in enumerate(studies)
+    )
+    photo = ""
+    if person.get("photo"):
+        photo = f'<img id="portrait" src="../{person["photo"]}" alt="" />'
+    banner = ""
+    if not portfolio.get("publish"):
+        banner = '<div class="draft-banner">Draft · not published · notes marked “To fill in” are hidden once it is</div>'
+    rose = "M20 2L22.2 17.8L38 20L22.2 22.2L20 38L17.8 22.2L2 20L17.8 17.8Z"
+    colophon = (
+        '<svg viewBox="0 0 40 40" aria-hidden="true">'
+        '<circle cx="20" cy="20" r="19" fill="none" stroke="#8F7036" stroke-width=".6"/>'
+        + "".join(
+            f'<path d="{rose}" fill="none" stroke="#8F7036" stroke-width=".8" '
+            f'transform="rotate({angle} 20 20)"/>'
+            for angle in (45, 0)
+        )
+        + '<circle cx="20" cy="20" r="1.8" fill="#972B1A"/></svg>'
+    )
+    body = (
+        f'{banner}<div class="sheet"><a class="back" href="../">‹ The full record, year by year</a>'
+        f'<header class="mast"><div class="ident">{photo}<div>'
+        f'<h1><a href="../">{html.escape(name)}</a></h1>'
+        f'<p class="pos">{markdown(portfolio.get("position") or person["position"])}</p></div></div></header>'
+        f'<div class="flourish"></div>'
+        f'<main><div class="title"><h2>{markdown(portfolio["title"])}</h2>'
+        f'<p>{markdown(portfolio["subtitle"])}</p></div>'
+        f'<p class="intro">{markdown(portfolio["intro"])}</p>'
+        f'<ol class="contents">{contents}</ol>'
+        + "".join(render_study(s, NUMERALS[i], drafts) for i, s in enumerate(studies))
+        + f'</main><footer class="colophon"><div class="flourish" style="width:100%"></div>{colophon}'
+        f'<span>Updated {updated:%B %Y}. Every year of the work, on the astrolabe: '
+        f'<a href="../">{person["homepage"].split("//")[-1].rstrip("/")}</a>.</span></footer></div>'
+    )
+    template = (ROOT / "site" / "portfolio.html").read_text(encoding="utf-8")
+    title = f'{strip_markdown(portfolio["title"])}: {name}'
+    return (
+        template.replace("/*TITLE*/", html.escape(title))
+        .replace("/*DESCRIPTION*/", html.escape(strip_markdown(portfolio["subtitle"])))
+        .replace("/*BODY*/", body)
+    )
+
+
+def write_portfolio(cv, drafts):
+    """Write _site/portfolio/ when the portfolio is published, or always for a draft build."""
+    if not PORTFOLIO_FILE.exists():
+        return False
+    portfolio = load_yaml(PORTFOLIO_FILE)
+    if not (portfolio.get("publish") or drafts):
+        return False
+    page = render_portfolio(portfolio, cv["person"], cv["meta"]["last_updated"], drafts)
+    (OUTPUT / "portfolio").mkdir(exist_ok=True)
+    (OUTPUT / "portfolio" / "index.html").write_text(page, encoding="utf-8")
+    return True
+
+
 def main():
-    data = site_data(load_cv())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--drafts", action="store_true", help="also build unpublished pages, with their notes"
+    )
+    args = parser.parse_args()
+    cv = load_cv()
+    data = site_data(cv)
     write_site(data)
     print(f'Built {OUTPUT / "index.html"} with {len(data["items"])} entries')
+    if write_portfolio(cv, args.drafts):
+        print(f'Built {OUTPUT / "portfolio" / "index.html"}')
 
 
 if __name__ == "__main__":
