@@ -143,7 +143,7 @@ experience:
     items:
       - Oversees the development of the ZLS's AI and language-technology tools, and of the models behind them.
       - "Lead designer of [sproochmaschinn.lu](https://sproochmaschinn.lu), one of the first public web platforms for Luxembourgish speech technology, which unites the Schreifmaschinn (speech-to-text) and the Liesmaschinn (text-to-speech). [Launched by the Ministry of Culture](https://gouvernement.lu/fr/gouvernement/eric-thill/actualites.gouvernement2024+fr+actualites+toutes_actualites+communiques+2025+02-fevrier+10-sproochmaschinn-thill.html) in February 2025."
-      - "Creator and technical lead of SproochHub, a platform for building and exploring Luxembourgish corpora. It ingests texts, parliamentary debates and transcribed recordings, aligns speech to its transcript, and holds some 70 million words in one searchable place, with concordance and corpus-query tools for work on word forms, collocations, dispersion and keyness."
+      - "Creator and technical lead of SproochHub, a PostgreSQL-backed platform for building and exploring Luxembourgish corpora. It ingests texts, parliamentary debates and transcribed recordings, aligns speech to its transcript, and holds some 70 million words in one searchable place, with concordance and corpus-query tools for work on word forms, collocations, dispersion and keyness."
       - Advises a Master's thesis on Luxembourgish language topics, and oversees student workers and external experts across the center's digital projects.
       - Fine-tuned Whisper Large v3 Turbo on Luxembourgish parliamentary and broadcast speech and integrated pyannote speaker diarization; retrained it on a doubled dataset for version 2.0 (December 2025), the release that brought speaker recognition and two new synthetic voices.
       - "Improved the Liesmaschinn's original synthetic voice, built by Marco Barnig from the voice of Max Kuborn and given to the center."
@@ -176,7 +176,10 @@ experience:
     themes: [cultural-heritage, hci-ux]
     items:
       - Investigated how people make meaning from museum collections across physical and digital spaces, drawing on HCI, the psychology of aesthetics, and museology.
-      - Designed and ran user studies of visitors' cognitive and emotional responses to digital museum interfaces, in partnership with the Musée National d'Histoire et d'Art (MNHA).
+      - "Led five mixed-methods studies of how people find meaning in museums, on site and online, partly in partnership with the Musée National d'Histoire et d'Art (MNHA)."
+      - "Designed and analyzed a survey of 353 people, representative of the US population by gender, age and ethnicity, to validate a framework of 23 triggers of meaningful museum experiences. Ran the factor analysis and logistic regressions."
+      - "Built that framework from 32 in-depth interviews covering 175 memorable museum visits."
+      - "Compared museums' digital response to COVID-19 in France, Japan, Luxembourg and the US, through a trilingual survey and 6,540 coded Facebook posts."
       - Published in *ACM Journal on Computing and Cultural Heritage*, *Behaviour & Information Technology*, and *Museums and the Web*, and taught courses in HCI, digital history, and digital museology.
       - "TEDx speaker: [*Experiential Culture: Feeling the Museum of the Future*](https://www.youtube.com/watch?v=Cp6c0o3N4eQ)"
 
@@ -726,6 +729,8 @@ skills:
     items: [D3.js, Vega, ReactJS, Three.js, A-Frame.js, NodeJS]
   - category: Linked Data & Markup
     items: [IIIF, LinkedArt, SPARQL, XML, HTML5/CSS, LaTeX]
+  - category: Statistics & Data
+    items: [R, Python, Stata, SPSS, SQL (PostgreSQL), Survey design, Factor analysis, Logistic regression]
   - category: Research Methods
     items: [User studies, Experience design, Mixed-methods UX research]
   - category: Graphic & Print
