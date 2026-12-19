@@ -367,7 +367,7 @@ SECTIONS = {
 }
 
 
-def render_document(cv, person, sections=tuple(SECTIONS), headings=None):
+def render_document(cv, person, sections=tuple(SECTIONS), headings=None, page_size="A4"):
     headings = headings or {}
     body = render_header(person)
     for key in sections:
@@ -381,6 +381,7 @@ def render_document(cv, person, sections=tuple(SECTIONS), headings=None):
     return (
         template.replace("/*TITLE*/", f"{author}: Curriculum Vitae")
         .replace("/*AUTHOR*/", author)
+        .replace("/*PAGE_SIZE*/", page_size)
         .replace("/*BODY*/", body)
     )
 
@@ -474,7 +475,11 @@ def main():
         args.variant.parent / variant["output"] if "output" in variant else DEFAULT_OUTPUT
     )
     document = render_document(
-        cv, person, variant.get("sections", tuple(SECTIONS)), variant.get("headings")
+        cv,
+        person,
+        variant.get("sections", tuple(SECTIONS)),
+        variant.get("headings"),
+        variant.get("page_size", "A4"),
     )
     print_to_pdf(document, output.resolve())
     print(f"Built {output}")

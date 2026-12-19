@@ -32,7 +32,8 @@ person:
 ```
 
 For a PDF tailored to one application, write a variant file in `variants/` (gitignored) that picks
-sections, keeps only the entries named, and rewrites fields, then build it with
+sections, keeps only the entries named, rewrites fields and can set the paper size
+(`page_size: letter`; A4 by default), then build it with
 `python scripts/build_cv.py --variant variants/<name>.yaml`. `cv.yaml` and the site are untouched.
 
 The portfolio page (`/portfolio/`) is built from `portfolio.yaml`, with its pictures and videos in
